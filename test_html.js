@@ -57,19 +57,19 @@ check('mensile: FASDAC 1,87%', val('mensile', 'FASDAC 1,87%'), 71.59);
 check('mensile: A. Pastore dirigente', val('mensile', 'A. Pastore quota dirigente'), 38.73);
 check('mensile: formazione Mario Negri', val('mensile', 'Fondo formazione Mario Negri'), 10.83);
 check('mensile: IRPEF lorda (annua/14)', val('mensile', 'IRPEF lorda'), 1223.36);
-check('mensile: detrazione art. 13 (annua/14)', val('mensile', 'Detrazione lavoro dip. art. 13'), 92.94);
-check('mensile: IRPEF netta trattenuta (annua/14)', val('mensile', 'IRPEF netta'), 1130.42);
+check('mensile: detrazione art. 13 (annua/14)', val('mensile', 'Detrazione lavoro dip. art. 13'), 0);
+check('mensile: IRPEF netta trattenuta (annua/14)', val('mensile', 'IRPEF netta'), 1223.36);
 check('mensile: add. regionale annua/12', val('mensile', 'Addizionale regionale'), 140.87);
 check('mensile: add. comunale annua/12', val('mensile', 'Addizionale comunale'), 43.48);
-check('mensile: TOTALE TRATTENUTE (con IRPEF netta)', rowValue('mensile', '= TOTALE TRATTENUTE'), 1962.88);
-check('mensile: NETTO DEL MESE (mese tipo, IRPEF netta)', rowValue('mensile', '= NETTO DEL MESE'), 2697.12);
+check('mensile: TOTALE TRATTENUTE (con IRPEF netta)', rowValue('mensile', '= TOTALE TRATTENUTE'), 2055.82);
+check('mensile: NETTO DEL MESE (mese tipo, IRPEF netta)', rowValue('mensile', '= NETTO DEL MESE'), 2604.18);
 check('mensile: nota ponte mese tipo vs media annuale', [...get('mensile').querySelectorAll('tr')].some(tr => tr.textContent.includes('pi\u00f9 alta')) ? 1 : 0, 1, 0);
 check('mensile: fringe benefit (info, default 0)', val('mensile', 'Fringe benefit'), 0);
-check('kpi: netto mensile medio (annuale/14)', kpi('kpiNettoM'), 2748.42);
-check('kpi: nota = netto annuale / 14', get('kpiNote').textContent.includes('38.477,92') && get('kpiNote').textContent.includes('14') ? 1 : 0, 1, 0);
-check('kpi: totale trattenute del mese (payslip, IRPEF netta)', kpi('kpiTratt'), 1962.88);
+check('kpi: netto mensile medio (annuale/14)', kpi('kpiNettoM'), 2655.49);
+check('kpi: nota = netto annuale / 14', get('kpiNote').textContent.includes('37.176,81') && get('kpiNote').textContent.includes('14') ? 1 : 0, 1, 0);
+check('kpi: totale trattenute del mese (payslip, IRPEF netta)', kpi('kpiTratt'), 2055.82);
 check('kpi: RAL 14 mensilita', kpi('kpiRAL'), 65240.00);
-check('kpi: netto annuo in busta', kpi('kpiNettoA'), 38477.92);
+check('kpi: netto annuo in busta', kpi('kpiNettoA'), 37176.81);
 check('annuale: RME', rowValue('annuale', 'RME \u2014 retribuzione mensile'), 4660.00);
 check('annuale: retr. base di contratto CCNL', rowValue('annuale', 'Retr. base di contratto'), 65240.00);
 check('annuale: superminimo ad personam annuo (default 0)', rowValue('annuale', 'Superminimo ad personam'), 0);
@@ -82,12 +82,12 @@ check('annuale: Pastore annuo', rowValue('annuale', 'A. Pastore annuo'), 464.81)
 check('annuale: RLD', rowValue('annuale', '= RLD'), 57969.79);
 check('annuale: imponibile IRPEF', rowValue('annuale', 'Imponibile IRPEF annuo'), 57969.79);
 check('annuale: IRPEF lorda', rowValue('annuale', 'IRPEF lorda annua'), 17127.01);
-check('annuale: detrazione art. 13 (RLD < 75k)', rowValue('annuale', 'Detrazione lavoro dip. art. 13'), 1301.11);
-check('annuale: IRPEF netta', rowValue('annuale', 'IRPEF NETTA annua'), 15825.90);
+check('annuale: detrazione art. 13 = 0 (RLD > 50k, nessuna fascia 50-75k)', rowValue('annuale', 'Detrazione lavoro dip. art. 13'), 0);
+check('annuale: IRPEF netta', rowValue('annuale', 'IRPEF NETTA annua'), 17127.01);
 check('annuale: addizionale regionale Lazio', rowValue('annuale', 'Addizionale regionale annua'), 1690.39);
 check('annuale: addizionale comunale Roma', rowValue('annuale', 'Addizionale comunale annua'), 521.73);
-check('annuale: NETTO ANNUO in busta', rowValue('annuale', 'NETTO ANNUO in busta'), 38477.92);
-check('annuale: netto medio per mensilita', rowValue('annuale', 'Netto medio per mensilit'), 2748.42);
+check('annuale: NETTO ANNUO in busta', rowValue('annuale', 'NETTO ANNUO in busta'), 37176.81);
+check('annuale: netto medio per mensilita', rowValue('annuale', 'Netto medio per mensilit'), 2655.49);
 
 /* scenario 1bis: replica del cedolino 03 (supi = AUM.RETR. 500 + S.MINIMO 6.489,99714 + Ad Pers. 857,14286
    = 7.847,14; autovettura in denaro 261,30; mese pieno 26 GG) */

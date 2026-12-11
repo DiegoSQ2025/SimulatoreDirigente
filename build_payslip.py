@@ -20,7 +20,7 @@ Lazio/Roma, IVS 9,19% + agg 1%) e dal TU CCNL Dirigenti Terziario 12/4/2023:
   conguaglio); azienda da cedolino 392,20/mese (ufficiale 4.856,45/anno).
 - IRPEF: lorda annua a scaglioni / 14; la trattenuta in busta e' la NETTA
   (lorda/14 meno detrazione art. 13 annua/14; nei cedolini campione la
-  detrazione e' 0 perche' RLD > 75.000, per cui lorda = netta).
+  detrazione e' 0 perche' RLD > 50.000, per cui lorda = netta).
 """
 import os
 
@@ -143,10 +143,10 @@ lines = [
     ("  dovuto come da cedolino reale, che liquida mensilmente e conguaglia in anno).", None),
     ("  Per i dirigenti NON si applicano CIGS, FIS bilaterale e Fondo EST (assenti nel cedolino).", None),
     ("- IRPEF 2026: 23% fino a 28.000 \u20ac, 33% da 28.000 a 50.000 \u20ac, 43% oltre (L. 199/2025); detrazione", None),
-    ("  art. 13 TUIR come per i dipendenti. L'imponibile dirigente e' sopra 75.000 \u20ac: nessuna somma", None),
+    ("  art. 13 TUIR come per i dipendenti. L'imponibile dirigente e' sopra 50.000 \u20ac (detrazione 0): nessuna somma", None),
     ("  integrativa del cuneo L. 207/2024 ne il trattamento integrativo (fuori fascia).", None),
     ("- IRPEF del MESE = trattenuta NETTA: lorda annua/14 meno detrazione art. 13 annua/14 (cedolino:", None),
-    ("  38.580,79/14 = 2.755,77, detrazione 0 per RLD > 75.000: lorda = netta nel cedolino campione).", None),
+    ("  38.580,79/14 = 2.755,77, detrazione 0 per RLD > 50.000: lorda = netta nel cedolino campione).", None),
     ("- Fondo Mario Negri (previdenza complementare, deroga art. 20 c. 7 D.Lgs. 252/2005): contributi su base", None),
     ("  convenzionale 59.224,54 \u20ac/anno; dirigente 2% (= 98,71/mese), azienda 12,86% + 2,52% integrativo.", None),
     ("  DEDUCIBILE dal reddito per intero, senza tetto di 5.164,46 \u20ac.", None),
@@ -272,8 +272,6 @@ r = put(ws, r, "Incremento 1.190 (fascia 15.000\u201328.000)", 1190, "", MONEY, 
 r = put(ws, r, "Soglia fine fascia 2", 28000, "", MONEY, True); P['DS2'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Divisore fascia 2 (28.000\u221215.000)", 13000, "", MONEY, True); P['DDIV2'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Soglia fine fascia 3 (detrazione fissa)", 50000, "", MONEY, True); P['DS3'] = f"Parametri!$B${r-1}"
-r = put(ws, r, "Fascia 4: detrazione decrescente fino a", 75000, "da 1.910 \u20ac a 0 tra 50.000 e 75.000", MONEY, True); P['DS4'] = f"Parametri!$B${r-1}"
-r = put(ws, r, "Divisore fascia 4 (75.000\u221250.000)", 25000, "", MONEY, True); P['DDIV4'] = f"Parametri!$B${r-1}"
 
 r += 1
 r = section(ws, r, "ADDIZIONALI \u2014 REGIONE E COMUNE (elenchi MEF 2026, foglio Addizionali)")
@@ -504,7 +502,7 @@ c_formm = r - 1
 r = put(ws, r, "IRPEF lorda del mese (annua/14)", f"=IF($B${c_irpov}>0,$B${c_irpov},0)", "override attivo se > 0, altrimenti annua/14 (INPUT nell'apposita riga sopra)", MONEY)
 c_irplm = r - 1
 ws.cell(row=c_irplm, column=2).value = None  # formula definitiva assegnata dopo (dipende da IRPEF annua)
-r = put(ws, r, "Detrazione lavoro dip. art. 13 del mese (annua/14)", "=0", "0 con override: i cedolini campione (RLD > 75.000) non hanno detrazione", MONEY)
+r = put(ws, r, "Detrazione lavoro dip. art. 13 del mese (annua/14)", "=0", "0 con override: i cedolini campione (RLD > 50.000) non hanno detrazione", MONEY)
 c_dedm = r - 1
 ws.cell(row=c_dedm, column=2).value = None
 r = put(ws, r, "IRPEF netta del mese", "=0", "lorda \u2212 detrazione: e' la trattenuta IRPEF reale in busta", MONEY)
@@ -551,7 +549,7 @@ c_irpla = r - 1
 ws.cell(row=c_irplm, column=2).value = f"=IF($B${c_irpov}>0,$B${c_irpov},ROUND($B${c_irpla}/{P['MENS']},2))"
 r = put(ws, r, "Oneri/detrazioni annuali (input)", f"=$B${c_oneri}", "riducono l'imposta netta a conguaglio", MONEY)
 c_dedon = r - 1
-r = put(ws, r, "Detrazione lavoro dipendente (art. 13 TUIR)", f"=IF($B${c_rld}<={P['DS1']},{P['D1']},IF($B${c_rld}<={P['DS2']},{P['DB']}+{P['DINC']}*({P['DS2']}-$B${c_rld})/{P['DDIV2']},IF($B${c_rld}<={P['DS3']},{P['DB']},IF($B${c_rld}<={P['DS4']},{P['DB']}*({P['DS4']}-$B${c_rld})/{P['DDIV4']},0))))", "sul reddito di riferimento RLD", MONEY)
+r = put(ws, r, "Detrazione lavoro dipendente (art. 13 TUIR)", f"=IF($B${c_rld}<={P['DS1']},{P['D1']},IF($B${c_rld}<={P['DS2']},{P['DB']}+{P['DINC']}*({P['DS2']}-$B${c_rld})/{P['DDIV2']},IF($B${c_rld}<={P['DS3']},{P['DB']},0)))", "sul reddito di riferimento RLD", MONEY)
 c_ded = r - 1
 r = put(ws, r, "Detrazione effettiva (capienza imposta)", f"=MIN($B${c_ded},$B${c_irpla})", "", MONEY)
 c_dede = r - 1
@@ -618,7 +616,7 @@ for i, (anno, minimo, _, _) in enumerate(MINIMI):
         f"IF({imp}<={P['S2']},({imp}-{P['S1']})*{P['A2']},({P['S2']}-{P['S1']})*{P['A2']}+({imp}-{P['S2']})*{P['A3']}))"))
     rld = f"I{row}"
     ws.cell(row=row, column=12, value=(f"=IF({rld}<={P['DS1']},{P['D1']},IF({rld}<={P['DS2']},{P['DB']}+{P['DINC']}*({P['DS2']}-{rld})/{P['DDIV2']},"
-        f"IF({rld}<={P['DS3']},{P['DB']},IF({rld}<={P['DS4']},{P['DB']}*({P['DS4']}-{rld})/{P['DDIV4']},0))))"))
+        f"IF({rld}<={P['DS3']},{P['DB']},0)))"))
     ws.cell(row=row, column=13, value=f"=MAX(0,K{row}-L{row})")
     ws.cell(row=row, column=14, value=reg_add_xls(imp))
     ws.cell(row=row, column=15, value=com_add_xls(imp))

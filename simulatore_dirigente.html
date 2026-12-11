@@ -185,7 +185,7 @@ const PAR = {inps:0.0919, aggSog:56224, aggAlq:0.01, maxC:122295, mens:14, ng:26
  fdBase:45940, fdD:0.0187, fdD12:0.0529, fdD2A:0.0278,
  apAnn:464.81, apM:38.73, apDit:392.20,
  s1:28000, a1:0.23, s2:50000, a2:0.33, a3:0.43,
- d1:1955, ds1:15000, db:1910, dinc:1190, ds2:28000, ddiv2:13000, ds3:50000, ds4:75000, ddiv4:25000};
+ d1:1955, ds1:15000, db:1910, dinc:1190, ds2:28000, ddiv2:13000, ds3:50000};
 
 const eur = n => n.toLocaleString('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2})+" \u20ac";
 const r2 = x => Math.round(x*100)/100;
@@ -239,8 +239,7 @@ function detrazioneArt13(rld){
  if(rld<=PAR.ds1) ded = PAR.d1;
  else if(rld<=PAR.ds2) ded = PAR.db + PAR.dinc*(PAR.ds2-rld)/PAR.ddiv2;
  else if(rld<=PAR.ds3) ded = PAR.db;
- else if(rld<=PAR.ds4) ded = PAR.db*(PAR.ds4-rld)/PAR.ddiv4;
- else ded = 0;
+ else ded = 0; /* art. 13 TUIR: nessuna detrazione oltre 50.000 € (la soglia 75.000 € riguarda l'art. 16-ter, altre detrazioni) */
  return ded;
 }
 /* ---- Calcolo completo dirigente ---- */
@@ -339,7 +338,7 @@ function run(){
 
  /* voci mensili: override residui se > 0, altrimenti rateizzazione annua.
     La trattenuta IRPEF in busta è la NETTA: lorda annua/14 meno detrazione art. 13 annua/14
-    (nei cedolini campione la detrazione è 0 perché RLD > 75.000, per questo il bug non era emerso). */
+    (nei cedolini campione la detrazione è 0 perché RLD > 50.000, per questo il bug non era emerso). */
  const irplM = r2(r.irpl/PAR.mens), dedM = r2(r.dede/PAR.mens);
  const irpm = ov>0 ? ov : r2(irplM-dedM);
  const regM = regRes>0 ? regRes : r2(A.reg/12);

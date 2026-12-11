@@ -60,9 +60,7 @@ def detrazione13(rld):
         ded = 1910.0 + 1190.0 * (28000.0 - rld) / 13000.0
     elif rld <= 50000.0:
         ded = 1910.0
-    elif rld <= 75000.0:
-        ded = 1910.0 * (75000.0 - rld) / 25000.0
-    else:
+    else:  # art. 13 TUIR: nessuna detrazione oltre 50.000 (75.000 = art. 16-ter, altro)
         ded = 0.0
     return ded
 
@@ -99,7 +97,7 @@ def py_calc(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
     regA = ADL.addizionale_regionale(imp, regione)
     comA = ADL.addizionale_comunale(imp, regione, comune)
     # trattenuta IRPEF in busta = NETTA: lorda annua/14 meno detrazione art. 13 annua/14
-    # (override = importo gia' trattenuto dal cedolino reale; nei cedolini campione detrazione 0, RLD > 75.000)
+    # (override = importo gia' trattenuto dal cedolino reale; nei cedolini campione detrazione 0, RLD > 50.000)
     irplM = ov if ov > 0 else r2(irpl / MENS)
     dedM = 0.0 if ov > 0 else r2(dede / MENS)
     irpm = ov if ov > 0 else r2(irplM - dedM)
@@ -271,6 +269,9 @@ CASES = [
                                                       arrotT=0, arrotN=0)),
     dict(nome="mese pieno 26gg auto", case=dict(ov=0, regRes=0, comRes=0, acconto=0,
                                                 arrotT=0, arrotN=0, ggRet=26, ggFer=0, ggFest=0)),
+    dict(nome="solo minimo 2026, RLD 50-75k (detrazione art.13 = 0)", case=dict(
+        supc=0.0, smm=0.0, supi=0.0, fringe=0.0, ggRet=26, ggFer=0, ggFest=0,
+        ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
     dict(nome="solo ferie 3gg", case=dict(ggRet=23, ggFer=3)),
     dict(nome="fringe 300", case=dict(fringe=300.0)),
     dict(nome="Lombardia/Milano", case=dict(regione="Lombardia", comune="Milano")),
@@ -296,6 +297,14 @@ CASES = [
 ]
 
 SOGLIE = [
+    # art. 13 TUIR: 1.955 fino a 15.000; 1.910+1.190*(28.000-R)/13.000 fino a 28.000; 1.910 fino a 50.000; 0 oltre
+    ("art.13 detrazione RLD=15000", detrazione13(15000.0), 1955.0),
+    ("art.13 detrazione RLD=28000", detrazione13(28000.0), 1910.0),
+    ("art.13 detrazione RLD=50000", detrazione13(50000.0), 1910.0),
+    ("art.13 detrazione RLD=50000.01 = 0 (nessuna fascia 50-75k)", detrazione13(50000.01), 0.0),
+    ("art.13 detrazione RLD=60000 = 0", detrazione13(60000.0), 0.0),
+    ("art.13 detrazione RLD=71926.27 = 0 (caso Colombini)", detrazione13(71926.27), 0.0),
+    ("art.13 detrazione RLD=74999 = 0", detrazione13(74999.0), 0.0),
     ("Lazio imp=28000 esatto flat", ADL.addizionale_regionale(28000, "Lazio"), 28000 * 0.0173),
     ("Lazio imp=28000.01 scaglioni + detrazione", ADL.addizionale_regionale(28000.01, "Lazio"),
      15000 * 0.0173 + 13000.01 * 0.0333 - 60),
@@ -368,7 +377,8 @@ CED03 = [
 # Terzo benchmark: elaborazione di controllo di un gestionale paghe (gennaio 2027,
 # visuale annua, superminimo retro-ingegnerizzato per netto annuo target 44.000,00).
 # Stesse regole condivise, struttura ridotta: SENZA FASDAC, SENZA Pastore, SENZA
-# detrazione art. 13, formazione non annualizzata (10,83 in totale).
+# formazione non annualizzata (10,83 in totale). La detrazione art. 13 e' 0 anche nel nostro
+# modello (RLD 68.155 > 50.000): l'allegato e' corretto su questo punto.
 D_SIM27 = dict(anno=2027, supc=0.0, smm=0.0, supi=550.11117, ggRet=26, ggFer=0,
                ggFest=0, fringe=0.0, fringeCash=0.0, ov=0.0, regRes=0.0, comRes=0.0,
                acconto=0.0, arrotT=0.0, arrotN=0.0, oneri=0.0,
@@ -383,11 +393,11 @@ SIM27 = [
     ("sim27: Fondo Mario Negri 2% annuo 1.184,49", "negriA", 1184.49),
     ("sim27: RLD 68.155,64 (allegato 68.144,76: deduce anche formazione 10,83)", "rld", 68155.64),
     ("sim27: IRPEF lorda annua 21.506,93 (scaglioni 23/33/43)", "irpl", 21506.93),
-    ("sim27: detrazione art. 13 522,91 (RLD < 75.000: l'allegato NON la applica)", "ded", 522.91),
-    ("sim27: IRPEF netta annua 20.984,02", "irpn", 20984.02),
+    ("sim27: detrazione art. 13 = 0 (RLD > 50.000: art. 13 TUIR non la prevede; l'allegato e' corretto)", "ded", 0.0),
+    ("sim27: IRPEF netta annua 21.506,93 (= lorda, nessuna detrazione)", "irpn", 21506.93),
     ("sim27: add. regionale annua 2.029,58 (regola marg Lazio)", "regA", 2029.58),
     ("sim27: add. comunale annua 613,40 (Roma 0,90%)", "comA", 613.40),
-    ("sim27: netto annuo modello completo 43.074,79 (allegato 44.000 con struttura ridotta)", "nettoA", 43074.79),
+    ("sim27: netto annuo modello completo 42.551,89 (allegato 44.000 con struttura ridotta)", "nettoA", 42551.89),
 ]
 # Verifiche sulla STRUTTURA dell'allegato (stesso imponibile, sue omissioni):
 # riproduce esattamente i suoi numeri con le nostre formule condivise.

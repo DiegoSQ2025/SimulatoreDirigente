@@ -84,10 +84,10 @@ RME = MINIMO + SUP.CONTR + SMM 2016 + S.MINIMO + scatti pre-2004
 - **Dirigenti: NO CIGS/FIS/EST.**
 
 ### 4.3 Fisco
-- **IRPEF 2026**: scaglioni 23% ≤28.000 · 33% 28.000–50.000 · 43% >50.000 (L. 199/2025); detrazione art. 13 sul RLD (0 oltre 75.000 — sempre il caso dirigente).
+- **IRPEF 2026**: scaglioni 23% ≤28.000 · 33% 28.000–50.000 · 43% >50.000 (L. 199/2025); detrazione art. 13 sul RLD (0 oltre 50.000 — sempre il caso dirigente; nessuna fascia 50–75k, la soglia 75.000 è dell'art. 16-ter).
 - **Catena annuale**: RAL → ivsA (sul massimale) → aggA (sul massimale) → Negri (deducibile) → RLD → imponibile = RLD + fringe natura×12 + indennità denaro×12 → scaglioni → IRPEF netta → netto annuo.
 - **IRPEF lorda del mese = annua ÷ 14** (non ÷12!); **addizionali = annua ÷ 12** (anche con 14 mensilità).
-- **Cuneo L. 207/24 non applicabile** al dirigente (RLD > 75k).
+- **Cuneo L. 207/24 non applicabile** al dirigente (reddito > 40.000 €: fuori fascia).
 - **Addizionali**: da elenchi MEF 2026 (21 enti, 7.897 comuni); verificati Lazio 3,33% / Roma 0,9% (3.136,76 + 912,64 annui sul caso ced.01) e Lombardia/Milano.
 
 ### 4.4 Fringe benefit vs indennità personale (distinzione concettuale, richiesta utente)
@@ -119,7 +119,7 @@ TFR (art. 43: devoluzione a fondi o liquidazione a tassazione separata), trattam
 **Repliche esatte dei cedolini** (nelle suite, con giorni reali e override):
 - **ced.01** (27 GG pagate 25+1+1, override conguaglio): competenze 8.291,38 → trattenute 4.107,91 → **netto 4.184,00** ✓ (20 verifiche).
 - **ced.03** (26 GG + 1 festività, override): competenze 13.612,95 → trattenute 6.817,53 → **netto 6.796,00** ✓ (18 verifiche).
-- **elab. controllo gennaio 2027** (visuale annua, superminimo 550,11117 per netto target 44.000): RAL 76.581,55 ✓, IVS 7.037,89 su base annua arrotondata ✓, agg 203,58 ✓, Negri 1.184,49 ✓, IRPEF lorda 21.502,25 = scaglioni 23/33/43 sul suo imponibile 68.144,76 ✓, add.reg. Lazio marg **2.029,22** ✓ e add.com. Roma **613,30** ✓ AL CENTESIMO (terza validazione indipendente), TFR quota 5.672,71 = retrib. utile/13,5 ✓ (21 verifiche). Struttura ridotta dell'allegato: senza FASDAC (859,08), senza Pastore (464,81), senza detrazione art. 13 (522,91), formazione non annualizzata → suo netto 44.000 vs nostro 43.074,79 con gli stessi input, spiegato al centesimo; con il modello completo servono 713,16/mese di superminimo per netto 44.000.
+- **elab. controllo gennaio 2027** (visuale annua, superminimo 550,11117 per netto target 44.000): RAL 76.581,55 ✓, IVS 7.037,89 su base annua arrotondata ✓, agg 203,58 ✓, Negri 1.184,49 ✓, IRPEF lorda 21.502,25 = scaglioni 23/33/43 sul suo imponibile 68.144,76 ✓, add.reg. Lazio marg **2.029,22** ✓ e add.com. Roma **613,30** ✓ AL CENTESIMO (terza validazione indipendente), TFR quota 5.672,71 = retrib. utile/13,5 ✓ (21 verifiche). Struttura ridotta dell'allegato: senza FASDAC (859,08), senza Pastore (464,81), formazione non annualizzata (la detrazione art. 13 è 0 anche nel nostro modello: la fascia 50–75k era un errore, corretto 12/2026) → suo netto 44.000 vs nostro 42.551,89 con gli stessi input; con il modello completo servono 768,37/mese di superminimo per netto 44.000.
 - Aliquota marginale verificata: +500/mese di superminimo → +3.317,49/anno netto = **52,61% marginale** (0,1019 contributi + 0,8981 × 0,4723 fisco, esatto).
 
 ---
@@ -154,7 +154,7 @@ Regola d'oro: **modificare il generatore, mai l'xlsx a mano**; riferimenti alle 
 10. **Sezione giorni rimossa** (commit `ae8edcb`): mese fisso 26 GG pieni nel HTML; giorni reali solo in Excel/py_calc per la replica dei cedolini.
 11. **KPI in alto = netto annuale ÷ 14** (commit `ae8edcb`): vista simulatore RAL→NETTO; il "NETTO DEL MESE" nella tabella resta la vista payslip (addizionali ÷12).
 12. **Bug reale trovato e corretto (verifica utente sui fondi)**: la trattenuta IRPEF mensile era la LORDA mentre KPI e prospetto annuo usano la NETTA: con detrazione art. 13 attiva il netto mensile non riconciliava col netto annuale/14 (75,10 €/mese fantasma nel caso 2027 Lazio/Roma). Ora tutti e tre i motori trattenanno la NETTA (lorda/14 − detrazione/14), con righe separate lorda/detrazione/netta e riga-ponte esplicita mese tipo ↔ media annuale (fondi/addizionali su 12 rate). Le repliche dei cedolini reali restano identiche (nei cedolini campione detrazione = 0, RLD > 75.000). Verifica fondi riconfermata al centesimo: Negri 59.224,54/12 × 2% = 98,71, FASDAC 45.940/12 × 1,87% = 71,59, Pastore 464,81/12 = 38,73.
-13. **Terzo benchmark (elaborazione di controllo gennaio 2027, netto target 44.000)**: nessun errore nel nostro modello — l'elaborazione esterna conferma al centesimo IVS, agg. 1%, Negri, scaglioni 23/33/43, addizionali Lazio/Roma, 14 mensilità e TFR/13,5. Le differenze sul netto (44.000 vs 43.074,79) sono omissioni della struttura ridotta dell'allegato: senza FASDAC, senza Pastore, senza detrazione art. 13, formazione non annualizzata. Con il modello completo il superminimo per netto 44.000 è 713,16 €/mese.
+13. **Terzo benchmark (elaborazione di controllo gennaio 2027, netto target 44.000)**: nessun errore nel nostro modello — l'elaborazione esterna conferma al centesimo IVS, agg. 1%, Negri, scaglioni 23/33/43, addizionali Lazio/Roma, 14 mensilità e TFR/13,5. Le differenze sul netto (44.000 vs 42.551,89) sono omissioni della struttura ridotta dell'allegato: senza FASDAC, senza Pastore, formazione non annualizzata (la detrazione art. 13 è 0 correttamente in entrambi: la fascia 50–75k, errore precedente, è stata rimossa il 11/12/2026). Con il modello completo il superminimo per netto 44.000 è 768,37 €/mese.
 
 ---
 
@@ -205,3 +205,4 @@ Ristrutturazione a **vista annuale RAL come principale** + dettaglio mensile opz
 | `fondo-verifica` | **IRPEF netta in busta** (lorda − detrazione art. 13, tutte e tre le implementazioni), riga-ponte mese tipo ↔ media annuale, credito welfare 2026–2028 documentato (1.500 €/anno); suite: 15 casi, 480 confronti, 38 verifiche cedolini reali + 77 controlli HTML |
 | `export-pdf` | Tasto **«Esporta in PDF / Stampa»** nell'HTML: stampa nativa `window.print()` + foglio `@media print` dedicato — report pulito senza pannello parametri, con intestazione data + riepilogo parametri inseriti (`#printParam`), 4 KPI e tre tabelle; zero dipendenze, funziona offline; suite a **81 controlli HTML** |
 | `sim27` | Terzo benchmark: elaborazione di controllo gennaio 2027 (netto target 44.000) replicata — regole condivise confermate al centesimo; differenze spiegate (FASDAC/Pastore/detrazione omesse dall'allegato); suite: 59 verifiche benchmark reali |
+14. **Correzione detrazione art. 13 (11/12/2026)**: rimossa la fascia inesistente 50.000–75.000 (formula 1.910×(75.000−RLD)/25.000). L'art. 13 TUIR dà 0 oltre 50.000; la soglia 75.000 € appartiene all'art. 16-ter (altre detrazioni). Impatto: netto annuo di chi ha RLD 50–75k scende della detrazione fittizia (caso predefinito RAL 65.240: 38.477,92 → 37.176,81, −1.301,11). Aggiornati HTML, build_payslip.py (parametri DS4/DDIV4 eliminati), xlsx rigenerato, test (soglie art. 13, benchmark SIM27) e documentazione.

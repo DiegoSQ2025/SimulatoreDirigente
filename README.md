@@ -18,7 +18,7 @@ Tool di simulazione **dal lordo al netto** per **dirigenti del CCNL Terziario, D
 | [FASDAC "Mario Besusso"](https://www.fasdac.it/) (art. 29, sanità) | su convenzionale 45.940 €/anno; dirigente 1,87%; azienda 5,29% + 2,78% (aziende NON aderenti: 3,08%); non deducibile | 71,59 €/mese |
 | [Associazione A. Pastore](https://www.associazionepastore.it/) (art. 28) | dirigente 464,81 €/anno, non deducibile ma **detraibile 19% max 530 €** (L. 124/2013) a conguaglio; azienda 4.856,45 €/anno (base 4.706,45 + infortuni 560 da Q4 2025) | 38,73 €/mese |
 | Fondo formazione Mario Negri | 10,83 €/mese dirigente + 24,17 azienda (valori cedolino, possibili aggiornamenti) | 10,83 €/mese |
-| IRPEF 2026 | scaglioni 23% / 33% / 43% (L. 199/2025); detrazione art. 13 sul RLD (0 oltre 75.000 €); **IRPEF del mese = IRPEF annua ÷ 14** | — |
+| IRPEF 2026 | scaglioni 23% / 33% / 43% (L. 199/2025); detrazione art. 13 sul RLD (**0 oltre 50.000 €**: nessuna fascia 50–75k; la soglia 75.000 € riguarda l'art. 16-ter, altre detrazioni); **IRPEF del mese = IRPEF annua ÷ 14** | — |
 | Addizionali | elenchi generali MEF 2026: 21 enti regionali + 7.897 comuni; **rate mensile = annua ÷ 12** | Lazio 1,73/3,33% ; Roma 0,9% ≤14.000 |
 
 **I due superminimi (definizione utente)**
@@ -76,7 +76,7 @@ Un'elaborazione di controllo di un gestionale paghe (gennaio 2027, visuale annua
 - IVS 9,19% su base annua arrotondata 76.582 = **7.037,89** ✓; agg. 1% su 20.358 = **203,58** ✓; Mario Negri 2% = **1.184,49** ✓;
 - **IRPEF lorda 21.502,25** = esattamente scaglioni 23/33/43 sul suo imponibile 68.144,76 ✓; add. regionale Lazio (regola marg) **2.029,22** ✓ e add. comunale Roma 0,90% **613,30** ✓ al centesimo — terza validazione indipendente del motore addizionali.
 
-Differenze strutturali dell'elaborazione (documentate, non errori nostri): **senza FASDAC** (859,08/anno) e **senza Pastore** (464,81/anno) — voci presenti in entrambi i cedolini reali; **senza detrazione art. 13** pur con RLD 68.144,76 < 75.000 (522,91 € a suo favore); formazione Negri non annualizzata (10,83 in totale vs 129,96). Il suo netto 44.000 vs il nostro 43.074,79 con gli stessi input si spiega al centesimo con queste tre omissioni. Con il modello completo, per un netto annuo di 44.000 serve un superminimo ad personam di **713,16 €/mese** (RAL 78.864,25).
+Differenze strutturali dell'elaborazione (documentate, non errori nostri): **senza FASDAC** (859,08/anno) e **senza Pastore** (464,81/anno) — voci presenti in entrambi i cedolini reali; formazione Negri non annualizzata (10,83 in totale vs 129,96). La **mancata detrazione art. 13 NON è un'omissione**: con RLD 68.144,76 > 50.000 l'art. 13 TUIR non la prevede (corretto in dicembre 2026: una versione precedente applicava per errore una fascia 50–75k, 522,91 € fittizi). Il suo netto 44.000 vs il nostro 42.551,89 con gli stessi input si spiega con FASDAC, Pastore e formazione annualizzata (≈ 1.443 € + arrotondamenti). Con il modello completo, per un netto annuo di 44.000 serve un superminimo ad personam di **768,37 €/mese** (RAL 79.637,12).
 
 ## Struttura dell'Excel (5 fogli)
 
