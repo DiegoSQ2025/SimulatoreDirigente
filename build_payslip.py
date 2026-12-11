@@ -253,7 +253,7 @@ r += 1
 r = section(ws, r, "ASSOCIAZIONE A. PASTORE (art. 28 TU \u2014 previdenza/assistenza)")
 r = put(ws, r, "Quota dirigente annua", 464.81, "associazionepastore.it; base 387,34 x 10% nel cedolino", MONEY, True); P['AP_ANN'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Quota dirigente mensile", f"=ROUND({P['AP_ANN']}/12,2)", "non deducibile; detraibile 19% (max 530 \u20ac) a conguaglio", MONEY); P['AP_M'] = f"Parametri!$B${r-1}"
-r = put(ws, r, "Quota azienda mensile (da cedolino)", 392.20, "informativo; ufficiale 2026: 4.856,45/anno (404,70/mese)", MONEY, True); P['AP_DIT'] = f"Parametri!$B${r-1}"
+r = put(ws, r, "Quota azienda mensile (da cedolino)", 392.20, "figurativo: concorre all'imponibile IRPEF e al TFR (cedolini reali); ufficiale 2026: 4.856,45/anno (404,70/mese)", MONEY, True); P['AP_DIT'] = f"Parametri!$B${r-1}"
 
 r += 1
 r = section(ws, r, "SCAGLIONI IRPEF 2026 (L. 199/2025)")
@@ -454,6 +454,12 @@ r = put(ws, r, "Fringe benefit (mensile)", 136.4, "voce in natura: tassabile, no
 c_fringe = r - 1
 r = put(ws, r, "Fringe nella base IVS (1 = si, 0 = no)", 1, "1: il valore convenzionale dell'auto concorre alla base IVS (circ. INPS 106/2023, par. 9); 0 = come i cedolini reali, che lo escludono", None, True)
 c_ivsfr = r - 1
+r = put(ws, r, "FASDAC dedotto dall'imponibile (1 = si, 0 = no)", 1, "1: come i cedolini reali (Nov 2026, due dirigenti): FASDAC dirigente dedotto dall'imponibile IRPEF (art. 51 c.2 lett. a TUIR, tetto 3.615,20 con le quote azienda)", None, True)
+c_fded = r - 1
+r = put(ws, r, "Formazione dedotta dall'imponibile (1 = si, 0 = no)", 1, "1: come i cedolini reali: quota dirigente del fondo formazione dedotta dall'imponibile", None, True)
+c_forded = r - 1
+r = put(ws, r, "Pastore azienda in imponibile (1 = si, 0 = no)", 1, "1: come i cedolini reali e il regime fiscale di associazionepastore.it: la quota a carico azienda (392,20/mese) e' figurativa, aumenta imponibile IRPEF e base TFR; non riduce il netto", None, True)
+c_pded = r - 1
 r = put(ws, r, "Indennita' denaro (mensile)", 0.0, "emolumento in DENARO, NON fringe ben. art. 51: come la voce indennita' del ced.03 (261,30) = compensazione monetaria/opt-out auto; entra in competenze, IVS, IRPEF e base TFR", MONEY, True)
 c_fringeCash = r - 1
 
@@ -542,7 +548,8 @@ c_fasdca = r - 1
 r = put(ws, r, "A. Pastore annuo", f"={P['AP_ANN']}", "detrazione 19% solo a conguaglio (input oneri)", MONEY)
 c_pasta = r - 1
 r = put(ws, r, "Fondo formazione annuo", f"={P['MNF_DIP']}*12", "quota dirigente x 12 mesi", MONEY)
-r = put(ws, r, "RLD — reddito di riferimento: RAL − IVS − agg. − Negri", f"=$B${c_RAL}-$B${c_ivsa}-$B${c_agga}-$B${c_negria}", "base detrazioni e deduzione Negri", MONEY, False, True)
+c_forma = r - 1
+r = put(ws, r, "RLD — reddito di riferimento: RAL − IVS − agg. − Negri − FASDAC − formazione + Pastore azienda (secondo le impostazioni)", f"=$B${c_RAL}-$B${c_ivsa}-$B${c_agga}-$B${c_negria}-$B${c_fasdca}*$B${c_fded}-$B${c_forma}*$B${c_forded}+{P['AP_DIT']}*12*$B${c_pded}", "base detrazioni; FASDAC/formazione dedotti e Pastore azienda aggiunto come nei cedolini reali", MONEY, False, True)
 c_rld = r - 1
 r = put(ws, r, "Imponibile IRPEF annuo (RLD + fringe natura x 12 + indennita' denaro x 12)", f"=$B${c_rld}+$B${c_fringe}*12+$B${c_fringeCash}*12", "fringe in natura e indennita' in denaro: entrambe tassabili per i dirigenti", MONEY, False, True)
 c_imp = r - 1
@@ -602,6 +609,9 @@ SMM = f"Simulazione!$B${c_smm}"
 SUPI = f"Simulazione!$B${c_supi}"
 Fringe = f"Simulazione!$B${c_fringe}"
 IvsFr = f"Simulazione!$B${c_ivsfr}"
+FdDed = f"Simulazione!$B${c_fded}"
+ForDed = f"Simulazione!$B${c_forded}"
+PDed = f"Simulazione!$B${c_pded}"
 for i, (anno, minimo, _, _) in enumerate(MINIMI):
     row = 3 + i
     ws.cell(row=row, column=1, value=anno).font = Font(bold=True)
@@ -613,7 +623,7 @@ for i, (anno, minimo, _, _) in enumerate(MINIMI):
     ws.cell(row=row, column=6, value=f"=MAX(0,MIN({IVSB},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}")
     ws.cell(row=row, column=7, value=f"={P['MN_BASE']}*{P['MN_D']}")
     ws.cell(row=row, column=8, value=f"={P['FD_BASE']}*{P['FD_D']}")
-    ws.cell(row=row, column=9, value=f"=D{row}-E{row}-F{row}-G{row}")
+    ws.cell(row=row, column=9, value=f"=D{row}-E{row}-F{row}-G{row}-H{row}*{FdDed}-{P['MNF_DIP']}*12*{ForDed}+{P['AP_DIT']}*12*{PDed}")
     ws.cell(row=row, column=10, value=f"=I{row}+{Fringe}*12")
     imp = f"J{row}"
     ws.cell(row=row, column=11, value=(f"=IF({imp}<={P['S1']},{imp}*{P['A1']},{P['S1']}*{P['A1']}+"

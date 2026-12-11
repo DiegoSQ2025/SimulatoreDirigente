@@ -76,8 +76,8 @@ RME = MINIMO + SUP.CONTR + SMM 2016 + S.MINIMO + scatti pre-2004
 | IVS agg. 1% | su (mensile − 4.685,33 = 56.224/12) | 36,06 |
 | **Massimale 122.295** | **capa SIA il 9,19% annuo CHE l'1% annuo** (Circ. INPS 6/2026); il mensile resta non cappato come da cedolini — conguaglio annuale dominio del gestionale | — |
 | Mario Negri 2% | su convenzionale fisso 59.224,54 (→ 4.935,38/mese); dal 1/1/2026 (era 1%); **deducibile integralmente** (art. 20 c.7 D.Lgs. 252/2005, regime deroga, senza tetto 5.300) | 98,71 |
-| FASDAC 1,87% | su convenzionale 45.940; **non deducibile** | 71,59 |
-| A. Pastore | fisso 464,81 €/anno (38,73/mese); non deducibile ma detraibile 19% max 530 € a conguaglio (via "oneri") | 38,73 |
+| FASDAC 1,87% | su convenzionale 45.940; **dedotto dall'imponibile** (cedolini reali) | 71,59 |
+| A. Pastore | fisso 464,81 €/anno (38,73/mese); non tocca l'imponibile, detraibile 19% max 530 € a conguaglio (via "oneri"); quota azienda 392,20/mese in imponibile e TFR | 38,73 |
 | Formazione Negri (CFMT) | 148 €/anno dip (CCNL 5/11/2025) + 308 ditta; cedolini 10,83 | 148/12 = 12,33 |
 | Azienda | Negri 12,86%+2,52% · FASDAC 5,29%+2,78% (3,08% se non aderente) · Pastore 392,20/mese da cedolino (ufficiale 4.856,45/anno) | — |
 

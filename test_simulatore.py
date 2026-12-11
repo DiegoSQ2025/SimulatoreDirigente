@@ -38,6 +38,7 @@ MN_BASE, MN_D = 59224.54, 0.02
 FD_BASE, FD_D = 45940.0, 0.0187
 AP_ANN = 464.81
 AP_M = round(AP_ANN / 12, 2)
+AP_DIT_M = 392.20          # Pastore a carico azienda (figurativo), cedolini reali
 MNF_DIP = 148.0 / 12   # CFMT quota dirigente 148 EUR/anno dal 1/1/2026 (rinnovo 5/11/2025, art. 4 bis); i cedolini reali usano ancora 10,83
 
 
@@ -68,10 +69,12 @@ def detrazione13(rld):
 def py_calc(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
             ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
             regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03, arrotN=0.53,
-            oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1, formM=None):
+            oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1, formM=None,
+            fasdacDed=1, formDed=1, pastDitta=1):
     """Regole dirigente 2026 riconciliate coi cedolini reali 01 e 03 (Lazio/Roma).
     ivsFringe=1: il fringe benefit concorre alla base IVS (default); 0 = come i cedolini reali.
-    formM: quota mensile fondo formazione (default MNF_DIP = 148/12)."""
+    formM: quota mensile fondo formazione (default MNF_DIP = 148/12).
+    fasdacDed/formDed/pastDitta: come i cedolini reali (FASDAC e formazione dedotti, Pastore azienda in imponibile)."""
     minimo = MINIMI[str(anno)]
     RME = minimo + supc + smm + supi + scatti
     giorn = RME / NG
@@ -91,7 +94,7 @@ def py_calc(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
     aggA = max(0.0, min(baseA, MAXC) - AGG_SOG) * AGG_ALQ   # Circ. INPS 6/2026: 1% solo fino al massimale 122.295
     negriA = MN_BASE * MN_D
     fasdacA = FD_BASE * FD_D
-    rld = RAL - ivsA - aggA - negriA
+    rld = RAL - ivsA - aggA - negriA - fasdacA * fasdacDed - formM * 12 * formDed + AP_DIT_M * 12 * pastDitta
     imp = rld + (fringe + fringeCash) * 12
     irpl = scaglioni(imp)
     ded = detrazione13(rld)
@@ -130,6 +133,9 @@ IN_LABELS = {
     "ggFest": "Giorni festivita'/permessi",
     "fringe": "Fringe benefit (mensile",
     "ivsFringe": "Fringe nella base IVS",
+    "fasdacDed": "FASDAC dedotto dall'imponibile",
+    "formDed": "Formazione dedotta dall'imponibile",
+    "pastDitta": "Pastore azienda in imponibile",
     "fringeCash": "Indennita' denaro (mensile",
     "ov": "IRPEF lorda del mese \u2014 override",
     "regRes": "Add. regionale del mese \u2014 residuo",
@@ -240,7 +246,8 @@ def xls_calc(case, rows, model):
     defaults = dict(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
                     ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
                     regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03,
-                    arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1)
+                    arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1,
+                    fasdacDed=1, formDed=1, pastDitta=1)
     defaults.update(case)
     defaults["anno"] = int(case.get("anno", 2026))
     inputs = {key(sheet, rowno): defaults[k] for k, (sheet, rowno) in rows.items()
@@ -311,7 +318,7 @@ SOGLIE = [
     ("art.13 detrazione RLD=50000", detrazione13(50000.0), 1910.0),
     ("art.13 detrazione RLD=50000.01 = 0 (nessuna fascia 50-75k)", detrazione13(50000.01), 0.0),
     ("art.13 detrazione RLD=60000 = 0", detrazione13(60000.0), 0.0),
-    ("art.13 detrazione RLD=71926.27 = 0 (caso Colombini)", detrazione13(71926.27), 0.0),
+    ("art.13 detrazione RLD=71926.27 = 0 (RLD sopra 50.000, nessuna fascia 50-75k)", detrazione13(71926.27), 0.0),
     ("art.13 detrazione RLD=74999 = 0", detrazione13(74999.0), 0.0),
     ("Lazio imp=28000 esatto flat", ADL.addizionale_regionale(28000, "Lazio"), 28000 * 0.0173),
     ("Lazio imp=28000.01 scaglioni + detrazione", ADL.addizionale_regionale(28000.01, "Lazio"),
@@ -354,8 +361,8 @@ CED01 = [
     ("ced.01: RAL base di contratto 88.584,72", "ralBase", 88584.72),
     ("ced.01: superminimo individuale annuo 23.195,28", "supiA", 23195.28),
     ("ced.01: Detrazione art. 13 = 0 (RLD > 75k)", "ded", 0.0),
-    ("ced.01: addizionale regionale annua Lazio", "regA", 3136.76),
-    ("ced.01: addizionale comunale annua Roma", "comA", 912.64),
+    ("ced.01: addizionale regionale annua Lazio (imponibile 105.121,53 con Pastore azienda, FASDAC e formazione)", "regA", 3260.55),
+    ("ced.01: addizionale comunale annua Roma", "comA", 946.09),
 ]
 
 D03 = dict(anno=2026, supc=0.0, supi=7847.14, ggRet=26, ggFer=0, ggFest=1,
@@ -379,7 +386,7 @@ CED03 = [
     ("ced.03: RAL 179.999,96", "RAL", 179999.96),
     ("ced.03: RAL base di contratto 5.010 x 14 = 70.140,00", "ralBase", 70140.00),
     ("ced.03: superminimo individuale annuo 109.859,96", "supiA", 109859.96),
-    ("ced.03: imponibile IRPEF annuo (RLD + autovettura x 12) = 170.051,45 (1% IVS capato al massimale)", "imp", 170051.45),
+    ("ced.03: imponibile IRPEF annuo = 173.768,81 (1% IVS capato al massimale; Pastore azienda +4.706,40, FASDAC -859,08, formazione -129,96)", "imp", 173768.81),
 ]
 
 # Terzo benchmark: elaborazione di controllo di un gestionale paghe (gennaio 2027,
@@ -439,7 +446,8 @@ def main():
         c = dict(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
                  ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
                  regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03,
-                 arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1)
+                 arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1,
+                 fasdacDed=1, formDed=1, pastDitta=1)
         c.update(case)
         ref = py_calc(**c)
         out, bad = xls_calc(c, rows, model)
@@ -464,6 +472,33 @@ def main():
         else:
             print(f"  OK   soglia {nome} = {got:.2f}")
 
+    # Regola imponibile IRPEF (ricavata da cedolini reali, che NON sono nel repo): caso inventato, mese pieno 26 gg.
+    # competenze = 4.660 + 1.200 + 350 + 1.000 = 7.210,00; IVS 9,19% = 662,60; IVS agg. 1% su (7.210 - 56.224/12) = 25,25
+    cx = py_calc(supc=1200.0, smm=350.0, supi=1000.0, ggRet=26, ggFer=0, ggFest=0, fringe=0.0, fringeCash=0.0,
+                 ivsFringe=0, ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)
+    imp_m = cx["comp"] - cx["ivsM"] - cx["aggM"] - cx["negriM"] - cx["fasdacM"] - cx["formM"] + AP_DIT_M
+    # atteso con aritmetica indipendente: Negri 2% x 59.224,54/12; FASDAC 1,87% x 45.940/12; formazione 148/12; Pastore azienda 392,20
+    atteso_m = 7210.00 - 662.60 - 25.25 - round(59224.54 / 12 * 0.02, 2) - round(45940 / 12 * 0.0187, 2) - 148 / 12 + 392.20
+    for lab, got, exp in [("competenze", cx["comp"], 7210.00), ("IVS 9,19%", cx["ivsM"], 662.60), ("IVS agg. 1%", cx["aggM"], 25.25),
+                          ("imponibile IRPEF mensile", imp_m, atteso_m),
+                          ("imponibile annuo (aritmetica indipendente)", cx["imp"],
+                           100940.00 - 100940.00 * 0.0919 - (100940.00 - 56224.00) * 0.01 - 59224.54 * 0.02 - 45940 * 0.0187 - 148 + 392.20 * 12)]:
+        if abs(got - exp) > 0.05:
+            fails.append(f"regola imponibile (caso inventato) {lab}: got={got:.2f} exp={exp:.2f}")
+            print(f"  FAIL regola imponibile: {lab}")
+        else:
+            print(f"  OK   regola imponibile: {lab} = {got:.2f}")
+    # le tre regole sono interruttori indipendenti
+    on = py_calc(supc=1200.0, smm=350.0, supi=1000.0, ggRet=26, ggFer=0, ggFest=0, fringe=0.0, ivsFringe=0)
+    for lab, kw, delta in [("FASDAC", dict(fasdacDed=0), +on["fasdacA"]),
+                           ("formazione", dict(formDed=0), +on["formM"] * 12),
+                           ("Pastore azienda", dict(pastDitta=0), -AP_DIT_M * 12)]:
+        off = py_calc(supc=1200.0, smm=350.0, supi=1000.0, ggRet=26, ggFer=0, ggFest=0, fringe=0.0, ivsFringe=0, **kw)
+        if abs((off["imp"] - on["imp"]) - delta) > 0.01:
+            fails.append(f"interruttore {lab}: delta imponibile {off['imp'] - on['imp']:.2f} atteso {delta:.2f}")
+            print(f"  FAIL interruttore {lab}")
+        else:
+            print(f"  OK   interruttore {lab}: delta imponibile {delta:+.2f}")
     refz = py_calc(ivsFringe=0, formM=10.83)   # i cedolini reali: fringe fuori dalla base IVS, formazione 10,83
     for nome, k, exp in CED01:
         if abs(refz[k] - exp) > TOLL:
@@ -480,7 +515,7 @@ def main():
         else:
             print(f"  OK   {nome} = {refz3[k]:.2f}")
 
-    refsim = py_calc(formM=10.83, **D_SIM27)   # il consulente deduce 10,83 (non il CFMT 148/12)
+    refsim = py_calc(formM=10.83, fasdacDed=0, formDed=0, pastDitta=0, **D_SIM27)   # struttura del consulente: formazione 10,83 e nessuna regola da cedolino
     for nome, k, exp in SIM27:
         if abs(refsim[k] - exp) > TOLL:
             fails.append(f"{nome}: got={refsim[k]:.2f} exp={exp:.2f}")

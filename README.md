@@ -15,7 +15,7 @@ Tool di simulazione **dal lordo al netto** per **dirigenti del CCNL Terziario, D
 | Mensilità | **14** (art. 8 TU: quattordicesima giugno + tredicesima dicembre) | RAL = RME × 14 |
 | IVS INPS | 9,19% + 1% aggiuntiva sopra 56.224 € e **fino al massimale 122.295 €** (Circ. INPS 6/2026: oltre il massimale nessuna contribuzione IVS, 1% compreso — verificato con superminimo ad personam 1.000/1.500/2.500 €/mese; nel MESE l'1% resta dovuto come da cedolino, conguaglio annuo del gestionale) (dirigenti: niente CIGS/FIS/EST) | base mensile **arrotondata all'euro** (confermato su DUE cedolini: 8.291,38→8.291,00 e 13.612,95→13.613,00: è arrotondamento, non troncamento) |
 | [Fondo Mario Negri](https://www.fondonegri.it/) (art. 27, previdenza compl.) | su convenzionale 59.224,54 €/anno; **dirigente 2% da 1/1/2026** (era 1%: 592,25 → 1.184,49 €/anno); **regime deroga art. 20 c.7 D.Lgs. 252/2005: deducibile senza tetto** | 98,71 €/mese |
-| [FASDAC "Mario Besusso"](https://www.fasdac.it/) (art. 29, sanità) | su convenzionale 45.940 €/anno; dirigente 1,87%; azienda 5,29% + 2,78% (aziende NON aderenti: 3,08%); non deducibile | 71,59 €/mese |
+| [FASDAC "Mario Besusso"](https://www.fasdac.it/) (art. 29, sanità) | su convenzionale 45.940 €/anno; dirigente 1,87%; azienda 5,29% + 2,78% (aziende NON aderenti: 3,08%); quota dirigente **dedotta dall'imponibile** come nei cedolini reali | 71,59 €/mese |
 | [Associazione A. Pastore](https://www.associazionepastore.it/) (art. 28) | dirigente 464,81 €/anno, non deducibile ma **detraibile 19% max 530 €** (L. 124/2013) a conguaglio; azienda 4.856,45 €/anno (base 4.706,45 + infortuni 560 da Q4 2025) | 38,73 €/mese |
 | Fondo formazione Mario Negri (CFMT) | 148 €/anno dirigente (12,33 €/mese, rinnovo 5/11/2025 art. 4 bis, «ipotesi di accordo») + 308 €/anno azienda; i cedolini reali mostrano ancora 10,83 €/mese | 148/12 = 12,33 €/mese |
 | IRPEF 2026 | scaglioni 23% / 33% / 43% (L. 199/2025); detrazione art. 13 sul RLD (**0 oltre 50.000 €**: nessuna fascia 50–75k; la soglia 75.000 € riguarda l'art. 16-ter, altre detrazioni); **IRPEF del mese = IRPEF annua ÷ 14** | — |
@@ -51,7 +51,7 @@ Differenze note, gestite con **override dedicati** (documentate nel foglio Leggi
 - **imponibile IRPEF del cedolino reale 7.704,45/mese** (107.862,30 annualizzato): il gestionale annualizza con conguagli propri non ricostruibili → usare l'override "IRPEF lorda del mese" = 2.755,77;
 - addizionali 2025 "Residuo" (253,95 + 52,97) e acconto 27,33: saldi di conguaglio 2025, input facoltativi;
 - quota TFR a fondi 611,87 (regole proprie del fondo TFR dirigenti, fuori scopo);
-- azienda Pastore da cedolino 392,20/mese vs tabella ufficiale 4.856,45/anno (informative, non toccano il netto).
+- azienda Pastore da cedolino 392,20/mese (4.706,40/anno; tabella ufficiale 4.856,45/anno): è figurativa, **non riduce il netto ma entra nell'imponibile IRPEF** (vedi «Imponibile IRPEF come nei cedolini»).
 
 ## Secondo caso di verifica — cedolino "dirigente 03" (stesso datore, superminimo alto)
 
@@ -121,9 +121,13 @@ rinnovo CCNL 5/11/2025 (minimi/aliquote 2026–2028) ·
 L. 30/12/2025 n. 199 (scaglioni 2026) · D.Lgs. 252/2005 art. 20 c.7 · L. 124/2013 ·
 MEF Dipartimento delle Finanze — fiscalità locale, elenchi generali addizionali 2026.
 
+### Imponibile IRPEF come nei cedolini (novembre 2026)
+Le regole sono state ricavate da due cedolini reali di dirigenti con lo stesso CCNL (riconciliati al centesimo, dati non pubblicati): imponibile = competenze − IVS − IVS agg. − Negri − **FASDAC dirigente** − **formazione dirigente** + **Pastore a carico azienda (392,20/mese)**. Fringe auto sotto soglia e rimborsi spese restano fuori. Fonte sul Pastore: [associazionepastore.it/azregime](https://www.associazionepastore.it/azregime) (quota azienda figurativa: aumenta imponibile IRPEF e base TFR; quota dirigente non tocca l'imponibile, detrazione 19% max 530 €). Nel simulatore sono tre caselle attive di default (xlsx: «FASDAC dedotto…», «Formazione dedotta…», «Pastore azienda in imponibile…», 1/0).
+Non modellati: la voce «Ente Bil. Comm non isc. 0,30%» (competenza imponibile e contributiva) e la detrazione art. 13 per gli assunti a metà anno (reddito effettivo sotto 50.000 €). I cedolini usati per ricavare le regole non sono nel repository: contano solo le regole.
+
 ### Punti non verificati su fonte primaria (da validare col consulente)
 - **Fringe auto nella base IVS**: scelta di default; i cedolini reali lo escludono. Se l'auto rientrasse nella franchigia art. 51 c.3 TUIR (1.000 €, 2.000 € con figli a carico) e il totale dei benefit annui la superasse, l'intero importo sarebbe imponibile e contributivo; con 1.644 €/anno e senza figli a carico la franchigia è comunque superata. Né la pagina dello Studio Campagnoli né quella Edenred citano una circolare INPS sul punto.
-- **FASDAC**: deducibilità (art. 51 c.2 lett. a TUIR, tetto 3.615,20 €) non confermata: il simulatore la tratta come non deducibile (effetto stimato ≈ +406 € di netto se deducibile).
+- **FASDAC e formazione**: la deduzione dall'imponibile è dimostrata dai cedolini di novembre 2026, non da un testo FASDAC o dell'Agenzia delle Entrate (fasdac.it non è leggibile dall'ambiente di sviluppo): da confermare col consulente. Le tre regole sono disattivabili nella pagina.
 - **Pastore**: la detraibilità «19% max 530 €» non ha fonte verificata.
 - **Formazione Negri**: deducibilità non verificata (≈ 61 €/anno); l'importo è quello CCNL 148 €/anno, non i 10,83 €/mese dei cedolini.
 - **Anni 2027/2028**: cambia solo il minimo CCNL; soglie INPS, IRPEF, Negri, FASDAC, Pastore, formazione e addizionali restano quelli 2026.

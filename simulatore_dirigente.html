@@ -127,6 +127,9 @@
     <div><label for="fringeCash">Indennità denaro (€/mese) <span class="help">paga vera in conto (es. opt-out auto): netto, IVS e base TFR</span></label><input type="number" id="fringeCash" value="0"></div>
    </div>
    <label style="display:block;margin:6px 0"><input type="checkbox" id="ivsFringe" checked style="width:auto"> Fringe benefit nella base IVS <span class="help">il valore convenzionale dell'auto concorre alla contribuzione (circ. INPS 106/2023, par. 9). Togli la spunta per replicare i cedolini reali, che lo escludono</span></label>
+   <label style="display:block;margin:6px 0"><input type="checkbox" id="fasdacDed" checked style="width:auto"> FASDAC dirigente dedotto dall'imponibile <span class="help">art. 51 c.2 lett. a TUIR (tetto 3.615,20 € con le quote azienda): così fa il gestionale nei due cedolini di novembre 2026. Togli la spunta per non dedurlo</span></label>
+   <label style="display:block;margin:6px 0"><input type="checkbox" id="formDed" checked style="width:auto"> Formazione Negri dirigente dedotta dall'imponibile <span class="help">come nei cedolini reali</span></label>
+   <label style="display:block;margin:6px 0"><input type="checkbox" id="pastDitta" checked style="width:auto"> Pastore a carico azienda in imponibile (392,20 €/mese) <span class="help">figurativo: aumenta imponibile IRPEF e base TFR (regime fiscale associazionepastore.it; cedolini reali). Il versamento è a carico azienda e non riduce il netto</span></label>
    <div class="sezione">Dove paghi le tasse <span class="sub">serve per le addizionali IRPEF regionale e comunale</span></div>
    <div class="row2">
     <div><label for="regione">Regione</label><select id="regione"></select></div>
@@ -245,7 +248,8 @@ function detrazioneArt13(rld){
  return ded;
 }
 /* ---- Calcolo completo dirigente ---- */
-function calc(minimo, supc, smm, supi, scatti, ggRet, ggFer, ggFest, fringe, ov, fringeCash, ivsFringe){
+function calc(minimo, supc, smm, supi, scatti, ggRet, ggFer, ggFest, fringe, ov, fringeCash, ivsFringe, rules){
+ rules = rules || {fd:false, fo:false, pd:false};   // fd: FASDAC dedotto · fo: formazione dedotta · pd: Pastore azienda in imponibile
  const RME = minimo + supc + smm + supi + scatti;
  const giorn = RME / PAR.ng;
  const comp = r2(ggRet*giorn) + r2(ggFer*giorn) + r2(ggFest*giorn) + r2(fringeCash);
@@ -264,14 +268,16 @@ function calc(minimo, supc, smm, supi, scatti, ggRet, ggFer, ggFest, fringe, ov,
  const aggA = Math.max(0, Math.min(baseIvsA, PAR.maxC) - PAR.aggSog)*PAR.aggAlq;  // Circ. INPS 6/2026: 1% entro il massimale 122.295
  const negriA = PAR.mnBase*PAR.mnD;
  const fasdacA = PAR.fdBase*PAR.fdD;
- const rld = RAL - ivsA - aggA - negriA;
+ /* come i cedolini reali (Nov 2026, due dirigenti): imponibile IRPEF = competenze - IVS - agg - Negri - FASDAC - formazione + Pastore a carico azienda */
+ const pastDitA = PAR.apDit*12;
+ const rld = RAL - ivsA - aggA - negriA - (rules.fd?fasdacA:0) - (rules.fo?formM*12:0) + (rules.pd?pastDitA:0);
  const imp = rld + (fringe + fringeCash)*12;
  const irpl = irpefLorda(imp);
  const ded = detrazioneArt13(rld);
  const dede = Math.min(ded, irpl);
  const irpn = Math.max(0, irpl - dede);
  return {RME, giorn, comp, ivsM, aggM, negriM, fasdacM, pastM, formM,
-         RAL, ivsA, aggA, negriA, fasdacA, rld, imp, irpl, ded, dede, irpn};
+         RAL, ivsA, aggA, negriA, fasdacA, pastDitA, rld, imp, irpl, ded, dede, irpn};
 }
 
 function row(t, cells, cls){ const tr=t.insertRow();
@@ -313,7 +319,8 @@ function run(){
  const custom=document.getElementById('custom').checked;
  const regPct=+document.getElementById('regPct').value, comPct=+document.getElementById('comPct').value;
  const ivsFringe=document.getElementById('ivsFringe').checked;
- const r=calc(minimo, 0, smm, supi, scatti, ggRet, ggFer, ggFest, fringe, ov, fringeCash, ivsFringe);
+ const rules={fd:document.getElementById('fasdacDed').checked, fo:document.getElementById('formDed').checked, pd:document.getElementById('pastDitta').checked};
+ const r=calc(minimo, 0, smm, supi, scatti, ggRet, ggFer, ggFest, fringe, ov, fringeCash, ivsFringe, rules);
 
  const regName=selReg.value, comName=selCom.value;
  const R=REG26[regName];
@@ -399,10 +406,11 @@ function run(){
  row(tA,["− IVS 9,19% annua (fino al massimale 122.295 €)",eur(r.ivsA)]);
  row(tA,["− IVS agg. 1% annua (sopra 56.224 €)",eur(r.aggA)]);
  row(tA,["− Fondo Mario Negri 2% annuo (base convenzionale 59.224,54 €; deducibile)",eur(r.negriA)]);
- row(tA,["− FASDAC 1,87% annuo (base 45.940 €; non deducibile)",eur(r.fasdacA)]);
+ row(tA,["− FASDAC 1,87% annuo (base 45.940 €; "+(rules.fd?"dedotto dall'imponibile, come da cedolino":"non dedotto")+")",eur(r.fasdacA)]);
  row(tA,["− A. Pastore annuo (464,81 €; detraibile 19% max 530 a conguaglio)",eur(PAR.apAnn)]);
- row(tA,["− Fondo formazione Mario Negri annuo",eur(r.formM*12)]);
- row(tA,["= RLD — reddito di riferimento (RAL − IVS − agg. − Negri)",eur(r.rld),'tot']);
+ row(tA,["− Fondo formazione Mario Negri annuo ("+(rules.fo?"dedotto dall'imponibile, come da cedolino":"non dedotto")+")",eur(r.formM*12)]);
+ if(rules.pd) row(tA,["+ A. Pastore a carico azienda (392,20 × 12): figurativo, concorre all'imponibile e al TFR",eur(r.pastDitA)]);
+ row(tA,["= RLD — reddito di riferimento (RAL − IVS − agg. − Negri"+(rules.fd?" − FASDAC":"")+(rules.fo?" − formazione":"")+(rules.pd?" + Pastore azienda":"")+")",eur(r.rld),'tot']);
  row(tA,["= Imponibile IRPEF annuo (RLD + fringe natura × 12 + indennità denaro × 12)",eur(r.imp),'tot']);
  row(tA,["IRPEF lorda annua — L. 199/2025 (23% / 33% / 43%)",eur(r.irpl)]);
  row(tA,["− Detrazione lavoro dip. art. 13 TUIR (sul RLD)",eur(r.dede)]);
@@ -423,7 +431,7 @@ function run(){
  const tC=document.getElementById('confronto'); tC.innerHTML="";
  row(tC,["Anno","Minimo mese","RME mese","RAL","IVS+agg.","Negri+FASDAC (dip.)","Imponibile","IRPEF netta","Add. reg.","Add. com.","Netto annuo","Netto/mese"],'num');
  TAB3.forEach(([anno, min])=>{
-  const c=calc(min, 0, smm, supi, scatti, PAR.ng, 0, 0, fringe, 0, 0, ivsFringe);
+  const c=calc(min, 0, smm, supi, scatti, PAR.ng, 0, 0, fringe, 0, 0, ivsFringe, rules);
   const aa=addizionali(c.imp);
   const irpnC=Math.max(0,c.irpl-Math.min(c.ded,c.irpl));
   const nc=c.RAL-(c.ivsA+c.aggA+c.negriA+c.fasdacA+PAR.apAnn+c.formM*12+irpnC+aa.reg+aa.com);
