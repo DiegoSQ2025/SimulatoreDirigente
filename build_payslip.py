@@ -164,6 +164,9 @@ lines = [
     ("  (es. autovettura 261,30 del ced.03): NON e' un fringe benefit", None),
     ("  bensi' un emolumento/compensazione monetaria (spesso opt-out dell'auto aziendale): entra in", None),
     ("  competenze, base IVS, IRPEF e base TFR come lo stipendio.", None),
+    ("  SOGLIA DI ESENZIONE FRINGE (art. 51 c.3 TUIR, L. 207/2024 art.1 c.390, anni 2025-2027): 1.000 EUR/anno,", None),
+    ("  2.000 con almeno 1 figlio fiscalmente a carico (casella 'Almeno 1 figlio a carico'). Sotto soglia il fringe", None),
+    ("  e' fuori da imponibile IRPEF e base IVS; se la soglia e' superata (anche di 1 EUR) l'INTERO importo e' imponibile.", None),
     ("- ADDIZIONALI: menu REGIONE (21 enti MEF) e COMUNE (7.897 comuni, dati 2026); modellate aliquote uniche e", None),
     ("  a scaglioni, soglie di esenzione, regole speciali Lazio/Umbria/FVG/VdA/Trento/Bolzano.", None),
     ("", None),
@@ -254,6 +257,11 @@ r = section(ws, r, "ASSOCIAZIONE A. PASTORE (art. 28 TU \u2014 previdenza/assist
 r = put(ws, r, "Quota dirigente annua", 464.81, "associazionepastore.it; base 387,34 x 10% nel cedolino", MONEY, True); P['AP_ANN'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Quota dirigente mensile", f"=ROUND({P['AP_ANN']}/12,2)", "non deducibile; detraibile 19% (max 530 \u20ac) a conguaglio", MONEY); P['AP_M'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Quota azienda mensile (da cedolino)", 392.20, "figurativo: concorre all'imponibile IRPEF e al TFR (cedolini reali); ufficiale 2026: 4.856,45/anno (404,70/mese)", MONEY, True); P['AP_DIT'] = f"Parametri!$B${r-1}"
+
+r += 1
+r = section(ws, r, "FRINGE BENEFIT \u2014 soglia di esenzione (art. 51 c.3 TUIR, L. 207/2024 art.1 c.390, 2025-2027)")
+r = put(ws, r, "Soglia annua senza figli a carico", 1000.0, "fiscale e contributiva; se superata e' imponibile l'INTERO importo", MONEY, True); P['FR_S0'] = f"Parametri!$B${r-1}"
+r = put(ws, r, "Soglia annua con almeno 1 figlio a carico", 2000.0, "figli fiscalmente a carico (art. 12 c.2 TUIR), con dichiarazione al datore", MONEY, True); P['FR_S1'] = f"Parametri!$B${r-1}"
 
 r += 1
 r = section(ws, r, "SCAGLIONI IRPEF 2026 (L. 199/2025)")
@@ -454,6 +462,8 @@ r = put(ws, r, "Fringe benefit (mensile)", 136.4, "voce in natura: tassabile, no
 c_fringe = r - 1
 r = put(ws, r, "Fringe nella base IVS (1 = si, 0 = no)", 1, "1: il valore convenzionale dell'auto concorre alla base IVS (circ. INPS 106/2023, par. 9); 0 = come i cedolini reali, che lo escludono", None, True)
 c_ivsfr = r - 1
+r = put(ws, r, "Almeno 1 figlio a carico (1 = si, 0 = no)", 0, "soglia esenzione fringe: 2.000 EUR/anno con figli a carico, 1.000 senza (art. 51 c.3 TUIR, L. 207/2024, 2025-2027). Sotto soglia il fringe non e' imponibile ne' contributivo; sopra lo e' per l'intero importo", None, True)
+c_figli = r - 1
 r = put(ws, r, "FASDAC dedotto dall'imponibile (1 = si, 0 = no)", 1, "1: come i cedolini reali (Nov 2026, due dirigenti): FASDAC dirigente dedotto dall'imponibile IRPEF (art. 51 c.2 lett. a TUIR, tetto 3.615,20 con le quote azienda)", None, True)
 c_fded = r - 1
 r = put(ws, r, "Formazione dedotta dall'imponibile (1 = si, 0 = no)", 1, "1: come i cedolini reali: quota dirigente del fondo formazione dedotta dall'imponibile", None, True)
@@ -462,6 +472,8 @@ r = put(ws, r, "Pastore azienda in imponibile (1 = si, 0 = no)", 1, "1: come i c
 c_pded = r - 1
 r = put(ws, r, "Indennita' denaro (mensile)", 0.0, "emolumento in DENARO, NON fringe ben. art. 51: come la voce indennita' del ced.03 (261,30) = compensazione monetaria/opt-out auto; entra in competenze, IVS, IRPEF e base TFR", MONEY, True)
 c_fringeCash = r - 1
+r = put(ws, r, "Fringe imponibile (mensile) \u2014 0 se entro la soglia di esenzione", f"=IF($B${c_fringe}*12<=IF($B${c_figli}=1,{P['FR_S1']},{P['FR_S0']}),0,$B${c_fringe})", "calcolato: sotto soglia il fringe e' fuori da imponibile IRPEF e base IVS; sopra, intero importo", MONEY)
+c_frtax = r - 1
 
 r += 1
 r = section(ws, r, "OVERRIDE DA CEDOLINO (0 = calcolo automatico del modello annuale)", 3)
@@ -495,9 +507,9 @@ r = put(ws, r, "Indennita' denaro", f"=$B${c_fringeCash}", "ced.03: 261,30 in ca
 c_frcc = r - 1
 r = put(ws, r, "TOTALE COMPETENZE", f"=B{c_ret}+B{c_fer}+B{c_fest}+B{c_fringeCash}", "cedolino 8.291,38; cedolino 03: 13.612,95", MONEY, False, True)
 c_comp = r - 1
-r = put(ws, r, "\u2212 Contributo IVS 9,19%", f"=ROUND(ROUND(B{c_comp}+B{c_fringe}*B{c_ivsfr},0)*{P['INPS']},2)", "base ARROTONDATA all'euro, competenze + fringe se previsto (ced.01 8.291,38->8.291,00; ced.03 13.612,95->13.613,00)", MONEY)
+r = put(ws, r, "\u2212 Contributo IVS 9,19%", f"=ROUND(ROUND(B{c_comp}+B{c_frtax}*B{c_ivsfr},0)*{P['INPS']},2)", "base ARROTONDATA all'euro, competenze + fringe se previsto (ced.01 8.291,38->8.291,00; ced.03 13.612,95->13.613,00)", MONEY)
 c_ivsm = r - 1
-r = put(ws, r, "\u2212 Contributo IVS agg. 1%", f"=ROUND(MAX(0,ROUND(B{c_comp}+B{c_fringe}*B{c_ivsfr},0)-{P['AGG_SOG']}/12)*{P['AGG_ALQ']},2)", "base ced.03 13.613,00 -> 8.928,00 x 1% = 89,28", MONEY)
+r = put(ws, r, "\u2212 Contributo IVS agg. 1%", f"=ROUND(MAX(0,ROUND(B{c_comp}+B{c_frtax}*B{c_ivsfr},0)-{P['AGG_SOG']}/12)*{P['AGG_ALQ']},2)", "base ced.03 13.613,00 -> 8.928,00 x 1% = 89,28", MONEY)
 c_aggm = r - 1
 r = put(ws, r, "\u2212 Fondo Mario Negri 2% (base convenzionale)", f"=ROUND({P['MN_BASE']}/12*{P['MN_D']},2)", "59.224,54/12 x 2% = 98,71", MONEY)
 c_negrim = r - 1
@@ -537,9 +549,9 @@ r = put(ws, r, "Retr. base di contratto annua CCNL (minimo + SUP.CONTR + SMM 201
 r = put(ws, r, "Superminimo individuale annuo (S.MINIMO x 14)", f"=B{c_supi}*{P['MENS']}", "la variabile personale (puo' essere 0)", MONEY)
 r = put(ws, r, "RAL \u2014 retribuzione annua effettiva (base di contratto + S.MINIMO + scatti)", f"=$B${c_rme}*{P['MENS']}", "cedolino: 88.584,72 + 23.195,28 = 111.780,00", MONEY, False, True)
 c_RAL = r - 1
-r = put(ws, r, "IVS 9,19% annua (fino al massimale)", f"=MIN($B${c_RAL}+$B${c_fringe}*12*$B${c_ivsfr},{P['MAXC']})*{P['INPS']}", "base: RAL + fringe in natura x 12 (se Fringe nella base IVS = 1)", MONEY)
+r = put(ws, r, "IVS 9,19% annua (fino al massimale)", f"=MIN($B${c_RAL}+$B${c_frtax}*12*$B${c_ivsfr},{P['MAXC']})*{P['INPS']}", "base: RAL + fringe in natura x 12 (se Fringe nella base IVS = 1)", MONEY)
 c_ivsa = r - 1
-r = put(ws, r, "IVS agg. 1% annua (sopra 56.224, entro massimale)", f"=MAX(0,MIN($B${c_RAL}+$B${c_fringe}*12*$B${c_ivsfr},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}", "Circ. INPS 6/2026: oltre il massimale 122.295 nessuna contribuzione IVS (1% compreso); il MESE resta come da cedolino (conguaglio annuo del gestionale paghe)", MONEY)
+r = put(ws, r, "IVS agg. 1% annua (sopra 56.224, entro massimale)", f"=MAX(0,MIN($B${c_RAL}+$B${c_frtax}*12*$B${c_ivsfr},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}", "Circ. INPS 6/2026: oltre il massimale 122.295 nessuna contribuzione IVS (1% compreso); il MESE resta come da cedolino (conguaglio annuo del gestionale paghe)", MONEY)
 c_agga = r - 1
 r = put(ws, r, "Fondo Mario Negri 2% annuo (base convenzionale)", f"={P['MN_BASE']}*{P['MN_D']}", "deducibile per intero (regime deroga)", MONEY)
 c_negria = r - 1
@@ -551,7 +563,7 @@ r = put(ws, r, "Fondo formazione annuo", f"={P['MNF_DIP']}*12", "quota dirigente
 c_forma = r - 1
 r = put(ws, r, "RLD — reddito di riferimento: RAL − IVS − agg. − Negri − FASDAC − formazione + Pastore azienda (secondo le impostazioni)", f"=$B${c_RAL}-$B${c_ivsa}-$B${c_agga}-$B${c_negria}-$B${c_fasdca}*$B${c_fded}-$B${c_forma}*$B${c_forded}+{P['AP_DIT']}*12*$B${c_pded}", "base detrazioni; FASDAC/formazione dedotti e Pastore azienda aggiunto come nei cedolini reali", MONEY, False, True)
 c_rld = r - 1
-r = put(ws, r, "Imponibile IRPEF annuo (RLD + fringe natura x 12 + indennita' denaro x 12)", f"=$B${c_rld}+$B${c_fringe}*12+$B${c_fringeCash}*12", "fringe in natura e indennita' in denaro: entrambe tassabili per i dirigenti", MONEY, False, True)
+r = put(ws, r, "Imponibile IRPEF annuo (RLD + fringe natura x 12 + indennita' denaro x 12)", f"=$B${c_rld}+$B${c_frtax}*12+$B${c_fringeCash}*12", "fringe in natura e indennita' in denaro: entrambe tassabili per i dirigenti", MONEY, False, True)
 c_imp = r - 1
 r = put(ws, r, "IRPEF lorda annua", f"=IF($B${c_imp}<={P['S1']},$B${c_imp}*{P['A1']},{P['S1']}*{P['A1']}+IF($B${c_imp}<={P['S2']},($B${c_imp}-{P['S1']})*{P['A2']},({P['S2']}-{P['S1']})*{P['A2']}+($B${c_imp}-{P['S2']})*{P['A3']}))", "L. 199/2025: 23/33/43%", MONEY)
 c_irpla = r - 1
@@ -607,7 +619,7 @@ for i, h in enumerate(headers, start=1):
 SUPC = f"Simulazione!$B${c_supc}"
 SMM = f"Simulazione!$B${c_smm}"
 SUPI = f"Simulazione!$B${c_supi}"
-Fringe = f"Simulazione!$B${c_fringe}"
+Fringe = f"Simulazione!$B${c_frtax}"   # fringe IMPONIBILE (0 se entro soglia)
 IvsFr = f"Simulazione!$B${c_ivsfr}"
 FdDed = f"Simulazione!$B${c_fded}"
 ForDed = f"Simulazione!$B${c_forded}"

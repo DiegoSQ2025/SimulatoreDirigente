@@ -152,6 +152,21 @@ check('tutte le regole disattivate: netto annuo (vecchio modello)', rowValue('an
 tog('fasdacDed', true); tog('formDed', true); tog('pastDitta', true);
 check('riattivate: netto annuo', rowValue('annuale', 'NETTO ANNUO in busta'), 56607.09);
 
+/* soglia esenzione fringe: casella "Almeno 1 figlio a carico" (art. 51 c.3 TUIR, L. 207/2024: 1.000 senza figli, 2.000 con figli; sopra soglia intero importo) */
+const frVal = get('fringe').value;
+check('senza figli, fringe 136,40 (1.636,80/anno > 1.000): imponibile include il fringe', rowValue('annuale', 'Imponibile IRPEF annuo'), 104936.70);
+tog('figli', true);
+check('con figlio, fringe 136,40 (1.636,80/anno <= 2.000): esente, imponibile', rowValue('annuale', 'Imponibile IRPEF annuo'), 103466.69);
+check('con figlio, fringe esente: netto annuo', rowValue('annuale', 'NETTO ANNUO in busta'), 57468.16);
+check('con figlio, fringe esente: la tabella lo dichiara ESENTE', /ESENTE/.test(get('mensile').textContent) ? 1 : 0, 1, 0);
+set('fringe', '200');
+check('con figlio, fringe 200 (2.400/anno > 2.000): intero importo imponibile, imponibile', rowValue('annuale', 'Imponibile IRPEF annuo'), 105622.13);
+check('con figlio, fringe 200 (2.400/anno > 2.000): netto annuo', rowValue('annuale', 'NETTO ANNUO in busta'), 56205.59);
+tog('figli', false);
+set('fringe', '83');
+check('senza figli, fringe 83 (996/anno <= 1.000): esente, imponibile', rowValue('annuale', 'Imponibile IRPEF annuo'), 103466.69);
+set('fringe', frVal);
+
 /* tasto export PDF/stampa: bottone + intestazione di stampa che riporta i parametri inseriti */
 check('pulsante esporta PDF/stampa presente', get('btnPdf') && /Esporta/i.test(get('btnPdf').textContent) ? 1 : 0, 1, 0);
 check('intestazione di stampa presente e nascosta a schermo', get('printHead') && /(^|\s)print-only(\s|$)/.test(get('printHead').className) ? 1 : 0, 1, 0);

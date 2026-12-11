@@ -85,6 +85,7 @@ RME = MINIMO + SUP.CONTR + SMM 2016 + S.MINIMO + scatti pre-2004
 
 ### 4.3 Fisco
 - **IRPEF 2026**: scaglioni 23% ≤28.000 · 33% 28.000–50.000 · 43% >50.000 (L. 199/2025); detrazione art. 13 sul RLD (0 oltre 50.000 — sempre il caso dirigente; nessuna fascia 50–75k, la soglia 75.000 è dell'art. 16-ter).
+- **Soglia esenzione fringe** (casella «Almeno 1 figlio a carico»): fringe annuo ≤ 1.000 € (2.000 con figli) → fuori da imponibile IRPEF e base IVS; oltre → intero importo imponibile (art. 51 c.3 TUIR, L. 207/2024, 2025-2027).
 - **Catena annuale**: RAL → ivsA (sul massimale) → aggA (sul massimale) → Negri (deducibile) → RLD → IVS/agg. su (RAL + fringe natura×12 se «Fringe nella base IVS») → imponibile = RLD + fringe natura×12 + indennità denaro×12 → scaglioni → IRPEF netta → netto annuo.
 - **IRPEF lorda del mese = annua ÷ 14** (non ÷12!); **addizionali = annua ÷ 12** (anche con 14 mensilità).
 - **Cuneo L. 207/24 non applicabile** al dirigente (reddito > 40.000 €: fuori fascia).

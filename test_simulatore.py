@@ -38,6 +38,8 @@ MN_BASE, MN_D = 59224.54, 0.02
 FD_BASE, FD_D = 45940.0, 0.0187
 AP_ANN = 464.81
 AP_M = round(AP_ANN / 12, 2)
+FR_SOG0 = 1000.0         # soglia esenzione fringe senza figli a carico (art. 51 c.3 TUIR, L. 207/2024 art.1 c.390: 2025-2027)
+FR_SOG1 = 2000.0         # soglia con almeno 1 figlio fiscalmente a carico
 AP_DIT_M = 392.20          # Pastore a carico azienda (figurativo), cedolini reali
 MNF_DIP = 148.0 / 12   # CFMT quota dirigente 148 EUR/anno dal 1/1/2026 (rinnovo 5/11/2025, art. 4 bis); i cedolini reali usano ancora 10,83
 
@@ -70,16 +72,19 @@ def py_calc(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
             ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
             regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03, arrotN=0.53,
             oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1, formM=None,
-            fasdacDed=1, formDed=1, pastDitta=1):
+            fasdacDed=1, formDed=1, pastDitta=1, figli=0):
     """Regole dirigente 2026 riconciliate coi cedolini reali 01 e 03 (Lazio/Roma).
     ivsFringe=1: il fringe benefit concorre alla base IVS (default); 0 = come i cedolini reali.
     formM: quota mensile fondo formazione (default MNF_DIP = 148/12).
-    fasdacDed/formDed/pastDitta: come i cedolini reali (FASDAC e formazione dedotti, Pastore azienda in imponibile)."""
+    fasdacDed/formDed/pastDitta: come i cedolini reali (FASDAC e formazione dedotti, Pastore azienda in imponibile).
+    figli=1: almeno 1 figlio a carico -> soglia esenzione fringe 2.000 EUR/anno invece di 1.000 (art. 51 c.3 TUIR, L. 207/2024 art.1 c.390, 2025-2027).
+    Fringe annuo <= soglia: fuori da imponibile IRPEF e base IVS; sopra soglia: INTERO importo imponibile (e in base IVS se ivsFringe)."""
     minimo = MINIMI[str(anno)]
     RME = minimo + supc + smm + supi + scatti
     giorn = RME / NG
     comp = r2(ggRet * giorn) + r2(ggFer * giorn) + r2(ggFest * giorn) + r2(fringeCash)
-    base_m = float(int(comp + fringe * ivsFringe + 0.5))   # il gestionale ARROTONDA all'euro (ced.03: 13.612,95 -> 13.613,00)
+    fringeTax = 0.0 if fringe * 12 <= (FR_SOG1 if figli else FR_SOG0) + 1e-9 else fringe   # esente sotto soglia
+    base_m = float(int(comp + fringeTax * ivsFringe + 0.5))   # il gestionale ARROTONDA all'euro (ced.03: 13.612,95 -> 13.613,00)
     ivsM = r2(base_m * INPS)
     aggM = r2(max(0.0, base_m - AGG_SOG / 12) * AGG_ALQ)
     negriM = r2(MN_BASE / 12 * MN_D)
@@ -89,13 +94,13 @@ def py_calc(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
     RAL = RME * MENS
     ralBase = (minimo + supc + smm) * MENS
     supiA = supi * MENS
-    baseA = RAL + fringe * 12 * ivsFringe          # base IVS annua: RAL + fringe in natura (se ivsFringe)
+    baseA = RAL + fringeTax * 12 * ivsFringe          # base IVS annua: RAL + fringe in natura (se ivsFringe)
     ivsA = min(baseA, MAXC) * INPS
     aggA = max(0.0, min(baseA, MAXC) - AGG_SOG) * AGG_ALQ   # Circ. INPS 6/2026: 1% solo fino al massimale 122.295
     negriA = MN_BASE * MN_D
     fasdacA = FD_BASE * FD_D
     rld = RAL - ivsA - aggA - negriA - fasdacA * fasdacDed - formM * 12 * formDed + AP_DIT_M * 12 * pastDitta
-    imp = rld + (fringe + fringeCash) * 12
+    imp = rld + (fringeTax + fringeCash) * 12
     irpl = scaglioni(imp)
     ded = detrazione13(rld)
     dede = min(ded, irpl)
@@ -136,6 +141,7 @@ IN_LABELS = {
     "fasdacDed": "FASDAC dedotto dall'imponibile",
     "formDed": "Formazione dedotta dall'imponibile",
     "pastDitta": "Pastore azienda in imponibile",
+    "figli": "Almeno 1 figlio a carico",
     "fringeCash": "Indennita' denaro (mensile",
     "ov": "IRPEF lorda del mese \u2014 override",
     "regRes": "Add. regionale del mese \u2014 residuo",
@@ -247,7 +253,7 @@ def xls_calc(case, rows, model):
                     ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
                     regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03,
                     arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1,
-                    fasdacDed=1, formDed=1, pastDitta=1)
+                    fasdacDed=1, formDed=1, pastDitta=1, figli=0)
     defaults.update(case)
     defaults["anno"] = int(case.get("anno", 2026))
     inputs = {key(sheet, rowno): defaults[k] for k, (sheet, rowno) in rows.items()
@@ -282,6 +288,18 @@ CASES = [
                                                 arrotT=0, arrotN=0, ggRet=26, ggFer=0, ggFest=0)),
     dict(nome="solo minimo 2026, RLD 50-75k (detrazione art.13 = 0)", case=dict(
         supc=0.0, smm=0.0, supi=0.0, fringe=0.0, ggRet=26, ggFer=0, ggFest=0,
+        ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
+    dict(nome="figli: fringe 160/mese (1.920/anno) esente con figlio a carico", case=dict(
+        supc=1200.0, smm=350.0, supi=1000.0, fringe=160.0, figli=1, ggRet=26, ggFer=0, ggFest=0,
+        ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
+    dict(nome="figli: fringe 200/mese (2.400/anno) oltre soglia 2.000, intero imponibile", case=dict(
+        supc=1200.0, smm=350.0, supi=1000.0, fringe=200.0, figli=1, ggRet=26, ggFer=0, ggFest=0,
+        ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
+    dict(nome="senza figli: fringe 83/mese (996/anno) esente", case=dict(
+        supc=1200.0, smm=350.0, supi=1000.0, fringe=83.0, figli=0, ggRet=26, ggFer=0, ggFest=0,
+        ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
+    dict(nome="senza figli: fringe 160/mese (1.920/anno) oltre soglia 1.000, intero imponibile", case=dict(
+        supc=1200.0, smm=350.0, supi=1000.0, fringe=160.0, figli=0, ggRet=26, ggFer=0, ggFest=0,
         ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
     dict(nome="solo ferie 3gg", case=dict(ggRet=23, ggFer=3)),
     dict(nome="cedolino reale: fringe fuori dalla base IVS", case=dict(ivsFringe=0)),
@@ -447,7 +465,7 @@ def main():
                  ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
                  regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03,
                  arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1,
-                 fasdacDed=1, formDed=1, pastDitta=1)
+                 fasdacDed=1, formDed=1, pastDitta=1, figli=0)
         c.update(case)
         ref = py_calc(**c)
         out, bad = xls_calc(c, rows, model)
@@ -499,6 +517,31 @@ def main():
             print(f"  FAIL interruttore {lab}")
         else:
             print(f"  OK   interruttore {lab}: delta imponibile {delta:+.2f}")
+    # Soglia di esenzione del fringe (art. 51 c.3 TUIR, L. 207/2024 art.1 c.390, 2025-2027): 1.000 EUR/anno, 2.000 con almeno 1 figlio a carico.
+    # Sotto soglia: fuori da imponibile IRPEF e base IVS. Sopra soglia (anche di 1 EUR): INTERO importo imponibile (e in base IVS se ivsFringe).
+    bf = dict(supc=1200.0, smm=350.0, supi=1000.0, ggRet=26, ggFer=0, ggFest=0, ivsFringe=1)
+    n0 = py_calc(fringe=0.0, **bf)
+    for lab, kw, tassato, annuo in [("con figlio, 166/mese (1.992/anno): esente", dict(fringe=166.0, figli=1), False, 1992.0),
+                                    ("con figlio, 167/mese (2.004/anno): oltre soglia", dict(fringe=167.0, figli=1), True, 2004.0),
+                                    ("senza figli, 83/mese (996/anno): esente", dict(fringe=83.0, figli=0), False, 996.0),
+                                    ("senza figli, 84/mese (1.008/anno): oltre soglia", dict(fringe=84.0, figli=0), True, 1008.0),
+                                    ("senza figli, 166/mese (1.992/anno): oltre soglia 1.000", dict(fringe=166.0, figli=0), True, 1992.0)]:
+        cf = py_calc(**bf, **kw)
+        exp_imp = n0["imp"] + (annuo * (1 - INPS - AGG_ALQ) if tassato else 0.0)   # il fringe in base IVS: contributi (9,19% + 1%) deducibili dall'imponibile
+        exp_ivs = n0["ivsA"] + (annuo * INPS if tassato else 0.0)
+        for lab2, got, exp in [("imponibile", cf["imp"], exp_imp), ("IVS annua", cf["ivsA"], exp_ivs)]:
+            if abs(got - exp) > 0.01:
+                fails.append(f"fringe {lab} {lab2}: got={got:.2f} exp={exp:.2f}")
+                print(f"  FAIL fringe {lab}: {lab2}")
+            else:
+                print(f"  OK   fringe {lab}: {lab2} = {got:.2f}")
+    cfx = py_calc(fringe=167.0, figli=1, **{**bf, "ivsFringe": 0})
+    if abs(cfx["ivsA"] - n0["ivsA"]) > 0.01 or abs(cfx["imp"] - (n0["imp"] + 2004.0)) > 0.01:
+        fails.append("fringe oltre soglia con ivsFringe=0: base IVS deve restare invariata, imponibile +2.004")
+        print("  FAIL fringe oltre soglia con ivsFringe=0")
+    else:
+        print("  OK   fringe oltre soglia con ivsFringe=0: imponibile +2.004, IVS invariata")
+
     refz = py_calc(ivsFringe=0, formM=10.83)   # i cedolini reali: fringe fuori dalla base IVS, formazione 10,83
     for nome, k, exp in CED01:
         if abs(refz[k] - exp) > TOLL:
