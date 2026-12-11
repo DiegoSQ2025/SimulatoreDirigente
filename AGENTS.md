@@ -64,7 +64,7 @@ COMPETENZE: retribuzione 25 gg 7.677,20 + ferie 307,09 + festiv. 307,09 = **8.29
 Trattenute: IVS **761,94** + agg **36,06** + Negri **98,71** + FASDAC **71,59** + Pastore **38,73** + formazione **10,83** + IRPEF lorda **2.755,77** (override: annualizzazione del gestionale) + add.reg. residuo **253,95** + add.com. residuo **52,97** + acconto addiz. **27,33** + arrotondamento trattenute **0,03** = **4.107,91**.
 **Netto = 8.291,38 − 4.107,91 + 0,53 (arrotondamento netto) = 4.184,00** ✓.
 
-### Secondo caso di verifica: cedolino reale "dirigente 03" (stesso datore cod. azienda 000294, RME 12.857,14)
+### Secondo caso di verifica: cedolino reale "dirigente 03" (stesso datore, RME 12.857,14)
 - **Intestazione SENZA SUP.CONTR**: MINIMO 4.660 + AUM.RETR. 500 + SMM 2016 350 + S.MINIMO 6.489,99714 + Ad Pers. 857,14286 = 12.857,14 = 494,50538 x 26 gg. Nel simulatore: supc=0 e supi=7.847,14 (AUM.RETR. + S.MINIMO + Ad Pers. sono componenti individuali da sommare). NON dichiarare piu' SUP.CONTR "uguale per tutti"
 - **Indennita' personale IN DENARO** (input `fringeCash`/"Indennita' personale in denaro (mensile, es. autovettura)"): NON e' un fringe benefit art. 51 — e' un emolumento/compensazione monetaria (es. opt-out auto aziendale). L'indennita' autovettura 261,30 (ced.03) entra in COMPETENZE, base IVS, IRPEF e base TFR (il fringe in natura del ced.01 resta fuori cassa e IVS). comp = retr. + ferie + fest. + fringeCash
 - Riconciliato: comp 13.612,95 (26gg + 1 fest. 494,51 + 261,30), base IVS 13.613,00 (ROUND), IVS 1.251,03 (cedolino 1.251,04, scarto 0,01), agg 89,28, trattenute 6.817,53 (con arrotT 0,14 = 0,13 arrotondamento cedolino + 0,01 IVS), NETTO 6.796,00; RAL 179.999,96 = ralBase 70.140,00 + supiA 109.859,96

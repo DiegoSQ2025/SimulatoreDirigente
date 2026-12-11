@@ -119,7 +119,7 @@
     <div><label for="smm">Superminimo contrattuale / SMM 2016 (€/mese) <span class="help">aumento CCNL 21/7/2016 (80+100+170 = 350 €), aggiuntivo al minimo e assorbibile; per i nominati dopo la firma decorre dall'anno successivo alla nomina (data da verificare sul CCNL)</span></label><input type="number" id="smm" value="0"></div>
     <div><label for="scatti">Anzianità pre-2004 (€/mese) <span class="help">solo per dirigenti assunti prima del luglio 2004</span></label><input type="number" id="scatti" value="0" min="0"></div>
    </div>
-   <label for="supi">Superminimo ad personam — SUP.CONTR + S.MINIMO (€/mese) <span class="help">quota fissa oltre il minimo: da contratto (lettera di assunzione) + individuale; ced.01: 1.317,48 + 1.656,81</span></label>
+   <label for="supi">Superminimo ad personam — SUP.CONTR + S.MINIMO (€/mese) <span class="help">quota fissa oltre il minimo: da contratto (lettera di assunzione) + individuale</span></label>
    <input type="number" id="supi" value="0">
    <div class="sezione">Benefit e indennità <span class="sub">da inserire a mano: sono i vantaggi che non figgono tra le voci fisse</span></div>
    <div class="row2">
@@ -159,7 +159,7 @@
    festività sono retribuite e non spostano la paga. Tutti gli importi variabili partono da zero: inserisci
    superminimo, SMM, fringe benefit e indennità denaro. I campi "Numeri veri del cedolino" servono solo per
    ricalcare un cedolino reale. Fringe benefit vs indennità denaro: il primo è in natura, tassabile
-   ma non è flusso di cassa né contributivo; la seconda (autovettura in denaro del cedolino 03) è retribuzione piena:
+   ma non è flusso di cassa né contributivo; la seconda (es. autovettura in denaro) è retribuzione piena:
    competenze, IVS, IRPEF e base TFR.</p>
   </div>
 
@@ -168,8 +168,8 @@
    <div class="card"><h2>Prospetto annuale <span class="sub">14 mensilità, modello a scaglioni</span></h2><table id="annuale"></table></div>
    <div class="card"><h2>Confronto minimi CCNL <span class="sub">2026–2028, stessi parametri</span></h2><table id="confronto"></table></div>
    <p class="disclaimer">Strumento di simulazione a scopo informativo: non sostituisce il cedolino ufficiale né un
-   parere di consulente del lavoro. Le regole sono riconciliate al centesimo con DUE cedolini reali
-   dirigente reali (verifica completa nel foglio Excel e nelle suite di test). L'imponibile IRPEF del
+   parere di consulente del lavoro. Le regole di calcolo sono ricavate da cedolini reali di dirigenti dello stesso CCNL
+   e riconciliate al centesimo (verifica completa nel foglio Excel e nelle suite di test). L'imponibile IRPEF del
    gestionale usa conguagli propri non ricostruibili da qui: usa l'override IRPEF se lo conosci.</p>
   </div>
  </div>
@@ -426,10 +426,7 @@ function run(){
  row(tA,["Addizionale comunale annua",eur(A.com)]);
  rowTot(tA,["NETTO ANNUO in busta",eur(r.RAL-(r.ivsA+r.aggA+r.negriA+r.fasdacA+PAR.apAnn+r.formM*12+r.irpn+A.reg+A.com)),'tot']);
  row(tA,["Netto medio per mensilità (annuo / 14)",eur(nettoA/PAR.mens)]);
- rowInfo(tA,["Nota: l'imponibile IRPEF del cedolino reale (7.704,45 × 14 = 107.862,30) annualizza conguagli propri:",
-             ""]);
- rowInfo(tA,["per replicare quel cedolino usa l'override \"IRPEF lorda del mese\" = 2.755,77.",
-             ""]);
+ rowInfo(tA,["Nota: il gestionale paghe può annualizzare e conguagliare in modo proprio: per replicare un cedolino reale usa l'override \"IRPEF lorda del mese\" nei campi avanzati.",""]);
  rowInfo(tA,["Voci a carico azienda (informativo): Negri 12,86%+2,52%, FASDAC 5,29%+2,78%, Pastore 392,20/mese",
              ""]);
  rowInfo(tA,["(ufficiale 4.856,45/anno) e formazione 24,17/mese.",

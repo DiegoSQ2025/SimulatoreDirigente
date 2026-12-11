@@ -2,7 +2,29 @@
 
 > **Documento di sintesi** per sviluppi futuri e agenti AI. Le istruzioni operative dettagliate (protocollo di verifica, insidie tecniche, convenzioni) sono in **[AGENTS.md](AGENTS.md)**; il manuale utente in **[README.md](README.md)**.
 >
-> Ultimo aggiornamento: 26/11/2025 · Stato: **stabile, tutti i test verdi** · Branch: `main`
+> Ultimo aggiornamento: 11/12/2026 · Stato: **stabile, tutti i test verdi** · Branch: `main` · Cronologia completa delle modifiche: **[HISTORY.md](HISTORY.md)**
+
+---
+
+## 0. Stato al 11/12/2026 (in sintesi)
+
+**Regole di calcolo attive** (tutte con casella nell'HTML e riga nel foglio Excel):
+
+| Regola | Default | Base |
+|---|---|---|
+| Imponibile IRPEF = competenze − IVS − IVS agg. − Negri − FASDAC dirigente − formazione + Pastore a carico azienda (392,20 €/mese) | attive | ricavata da tre cedolini reali, riconciliati al centesimo (dati non nel repository) |
+| Formazione dirigente (CFMT) | 148 €/anno (12,33 €/mese) | CCNL, accordo 5/11/2025, art. 4 bis («ipotesi di accordo») |
+| Fringe in natura (auto): soglia di esenzione | casella «Almeno 1 figlio a carico» spenta → 1.000 €/anno; accesa → 2.000 € | art. 51 c. 3 TUIR, L. 207/2024 art. 1 c. 390, anni 2025-2027 |
+| Fringe sotto soglia | fuori da imponibile IRPEF e base IVS | idem |
+| Fringe sopra soglia (anche di 1 €) | intero importo imponibile; in base IVS se la casella «Fringe nella base IVS» è attiva | idem; INPS circ. 106/2023 par. 9 (per analogia agli anni 2025-2027) |
+| Detrazione art. 13 | 0 sopra 50.000 € di reddito (la soglia 75.000 € è dell'art. 16-ter) | art. 13 TUIR |
+| IVS | 9,19% + 1% oltre 56.224 € fino al massimale 122.295 € | INPS circ. 6/2026 |
+
+**Non modellato**: Fondo EST; voce «Ente Bil. Comm non isc. 0,30%»; detrazione per lavoro dipendente degli assunti a metà anno; somma di più benefit nella soglia del fringe; eccedenza dei contributi FASDAC oltre 3.615,20 € a conguaglio; parametri 2027-2028 (usati quelli 2026).
+
+**Punti aperti** (nessuno risolto da una fonte primaria): deducibilità di FASDAC e formazione (dimostrata solo dai cedolini); aliquota FASDAC a carico azienda per il dirigente in servizio; trattamento del fringe oltre soglia da parte del gestionale (nessun cedolino di un dirigente senza figli con fringe sopra 1.000 €); quota Pastore azienda (392,20 €/mese dei cedolini contro 4.856,45 €/anno della tabella ufficiale); applicabilità dell'SMM 2016 ai dirigenti nominati dopo la sua firma.
+
+**Protezione dei dati**: dal commit `28fe64c` il repository non contiene importi di cedolini reali nelle nuove verifiche (casi inventati). I benchmark storici `ced.01`/`ced.03`/`SIM27` (già presenti nella cronologia) restano in `test_simulatore.py`: se serve un repository del tutto anonimo vanno sostituiti con valori inventati.
 
 ---
 
