@@ -55,21 +55,21 @@ check('mensile: IVS agg. 1% (sotto soglia mensile)', val('mensile', 'IVS agg. 1%
 check('mensile: Fondo Mario Negri 2%', val('mensile', 'Fondo Mario Negri 2%'), 98.71);
 check('mensile: FASDAC 1,87%', val('mensile', 'FASDAC 1,87%'), 71.59);
 check('mensile: A. Pastore dirigente', val('mensile', 'A. Pastore quota dirigente'), 38.73);
-check('mensile: formazione Mario Negri', val('mensile', 'Fondo formazione Mario Negri'), 10.83);
+check('mensile: formazione Mario Negri (CFMT 148/12)', val('mensile', 'Fondo formazione Mario Negri'), 12.33);
 check('mensile: IRPEF lorda (annua/14)', val('mensile', 'IRPEF lorda'), 1223.36);
 check('mensile: detrazione art. 13 (annua/14)', val('mensile', 'Detrazione lavoro dip. art. 13'), 0);
 check('mensile: IRPEF netta trattenuta (annua/14)', val('mensile', 'IRPEF netta'), 1223.36);
 check('mensile: add. regionale annua/12', val('mensile', 'Addizionale regionale'), 140.87);
 check('mensile: add. comunale annua/12', val('mensile', 'Addizionale comunale'), 43.48);
-check('mensile: TOTALE TRATTENUTE (con IRPEF netta)', rowValue('mensile', '= TOTALE TRATTENUTE'), 2055.82);
-check('mensile: NETTO DEL MESE (mese tipo, IRPEF netta)', rowValue('mensile', '= NETTO DEL MESE'), 2604.18);
+check('mensile: TOTALE TRATTENUTE (con IRPEF netta)', rowValue('mensile', '= TOTALE TRATTENUTE'), 2057.32);
+check('mensile: NETTO DEL MESE (mese tipo, IRPEF netta)', rowValue('mensile', '= NETTO DEL MESE'), 2602.68);
 check('mensile: nota ponte mese tipo vs media annuale', [...get('mensile').querySelectorAll('tr')].some(tr => tr.textContent.includes('pi\u00f9 alta')) ? 1 : 0, 1, 0);
 check('mensile: fringe benefit (info, default 0)', val('mensile', 'Fringe benefit'), 0);
-check('kpi: netto mensile medio (annuale/14)', kpi('kpiNettoM'), 2655.49);
-check('kpi: nota = netto annuale / 14', get('kpiNote').textContent.includes('37.176,81') && get('kpiNote').textContent.includes('14') ? 1 : 0, 1, 0);
-check('kpi: totale trattenute del mese (payslip, IRPEF netta)', kpi('kpiTratt'), 2055.82);
+check('kpi: netto mensile medio (annuale/14)', kpi('kpiNettoM'), 2654.20);
+check('kpi: nota = netto annuale / 14', get('kpiNote').textContent.includes('37.158,77') && get('kpiNote').textContent.includes('14') ? 1 : 0, 1, 0);
+check('kpi: totale trattenute del mese (payslip, IRPEF netta)', kpi('kpiTratt'), 2057.32);
 check('kpi: RAL 14 mensilita', kpi('kpiRAL'), 65240.00);
-check('kpi: netto annuo in busta', kpi('kpiNettoA'), 37176.81);
+check('kpi: netto annuo in busta', kpi('kpiNettoA'), 37158.77);
 check('annuale: RME', rowValue('annuale', 'RME \u2014 retribuzione mensile'), 4660.00);
 check('annuale: retr. base di contratto CCNL', rowValue('annuale', 'Retr. base di contratto'), 65240.00);
 check('annuale: superminimo ad personam annuo (default 0)', rowValue('annuale', 'Superminimo ad personam'), 0);
@@ -86,8 +86,8 @@ check('annuale: detrazione art. 13 = 0 (RLD > 50k, nessuna fascia 50-75k)', rowV
 check('annuale: IRPEF netta', rowValue('annuale', 'IRPEF NETTA annua'), 17127.01);
 check('annuale: addizionale regionale Lazio', rowValue('annuale', 'Addizionale regionale annua'), 1690.39);
 check('annuale: addizionale comunale Roma', rowValue('annuale', 'Addizionale comunale annua'), 521.73);
-check('annuale: NETTO ANNUO in busta', rowValue('annuale', 'NETTO ANNUO in busta'), 37176.81);
-check('annuale: netto medio per mensilita', rowValue('annuale', 'Netto medio per mensilit'), 2655.49);
+check('annuale: NETTO ANNUO in busta', rowValue('annuale', 'NETTO ANNUO in busta'), 37158.77);
+check('annuale: netto medio per mensilita', rowValue('annuale', 'Netto medio per mensilit'), 2654.20);
 
 /* scenario 1bis: replica del cedolino 03 (supi = AUM.RETR. 500 + S.MINIMO 6.489,99714 + Ad Pers. 857,14286
    = 7.847,14; autovettura in denaro 261,30; mese pieno 26 GG) */
@@ -101,11 +101,11 @@ check('ced.03: IVS 1.205,54 su base arrotondata 13.118,00', val('mensile', 'Cont
 check('ced.03: IVS agg. 1% 84,33', val('mensile', 'IVS agg. 1%'), 84.33);
 check('ced.03: IRPEF lorda annua/14', val('mensile', 'IRPEF lorda'), 4665.87);
 check('ced.03: add. regionale annua/12', val('mensile', 'Addizionale regionale'), 451.89);
-check('ced.03: TOTALE TRATTENUTE 6.755,03', rowValue('mensile', '= TOTALE TRATTENUTE'), 6755.03);
-check('ced.03: NETTO DEL MESE (payslip)', rowValue('mensile', '= NETTO DEL MESE'), 6363.41);
-check('ced.03: kpi netto mensile medio (93.186,70/14)', kpi('kpiNettoM'), 6656.19);
+check('ced.03: TOTALE TRATTENUTE (6.755,03 del cedolino + 1,50 formazione 148/12)', rowValue('mensile', '= TOTALE TRATTENUTE'), 6756.53);
+check('ced.03: NETTO DEL MESE (payslip)', rowValue('mensile', '= NETTO DEL MESE'), 6361.91);
+check('ced.03: kpi netto mensile medio (93.168,66/14)', kpi('kpiNettoM'), 6654.90);
 check('ced.03: kpi RAL 179.999,96', kpi('kpiRAL'), 179999.96);
-check('ced.03: kpi netto annuo 93.186,70', kpi('kpiNettoA'), 93186.70);
+check('ced.03: kpi netto annuo 93.168,66', kpi('kpiNettoA'), 93168.66);
 check('ced.03: RAL base di contratto 70.140,00', rowValue('annuale', 'Retr. base di contratto'), 70140.00);
 check('ced.03: superminimo ad personam annuo 109.859,96', rowValue('annuale', 'Superminimo ad personam'), 109859.96);
 check('ced.03: RAL effettiva 179.999,96', rowValue('annuale', 'RAL \u2014 retribuzione annua effettiva'), 179999.96);
@@ -116,19 +116,26 @@ check('ced.03: RAL effettiva 179.999,96', rowValue('annuale', 'RAL \u2014 retrib
 set('smm', '350'); set('supi', '2974.28572'); set('fringe', '136.4'); set('fringeCash', '0');
 set('anno', '2027');
 check('2027: TOTALE COMPETENZE (RME 8.244,29)', rowValue('mensile', '= TOTALE COMPETENZE'), 8244.29);
-check('2027: NETTO DEL MESE (payslip)', rowValue('mensile', '= NETTO DEL MESE'), 4224.43);
-check('2027: TOTALE TRATTENUTE', val('mensile', '= TOTALE TRATTENUTE'), 4019.86);
-check('2027: NETTO ANNUO in busta', rowValue('annuale', 'NETTO ANNUO in busta'), 60185.43);
-check('2027: kpi netto mensile medio (60.185,43/14)', kpi('kpiNettoM'), 4298.96);
+check('2027: NETTO DEL MESE (payslip, fringe nella base IVS)', rowValue('mensile', '= NETTO DEL MESE'), 4214.67);
+check('2027: TOTALE TRATTENUTE', val('mensile', '= TOTALE TRATTENUTE'), 4029.62);
+check('2027: NETTO ANNUO in busta', rowValue('annuale', 'NETTO ANNUO in busta'), 60079.37);
+check('2027: kpi netto mensile medio (60.079,37/14)', kpi('kpiNettoM'), 4291.38);
+/* casella "Fringe nella base IVS" disattivata = come i cedolini reali */
+get('ivsFringe').checked = false; get('ivsFringe').dispatchEvent(new window.Event('input', { bubbles: true }));
+check('2027 fringe fuori da IVS: NETTO DEL MESE', rowValue('mensile', '= NETTO DEL MESE'), 4222.93);
+check('2027 fringe fuori da IVS: TOTALE TRATTENUTE', val('mensile', '= TOTALE TRATTENUTE'), 4021.36);
+check('2027 fringe fuori da IVS: NETTO ANNUO', rowValue('annuale', 'NETTO ANNUO in busta'), 60167.39);
+get('ivsFringe').checked = true; get('ivsFringe').dispatchEvent(new window.Event('input', { bubbles: true }));
+check('2027 fringe di nuovo in IVS: NETTO ANNUO', rowValue('annuale', 'NETTO ANNUO in busta'), 60079.37);
 
 /* scenario 3: Lombardia/Milano, anno 2026, mese pieno standard */
 set('anno', '2026'); set('regione', 'Lombardia'); set('comune', 'Milano');
-check('Lombardia/Milano: NETTO DEL MESE (payslip)', rowValue('mensile', '= NETTO DEL MESE'), 4234.57);
-check('Lombardia/Milano: add. regionale annua', rowValue('annuale', 'Addizionale regionale annua'), 1657.59);
-check('Lombardia/Milano: add. comunale annua', rowValue('annuale', 'Addizionale comunale annua'), 811.23);
-check('Lombardia/Milano: kpi netto mensile medio (60.040,90/14)', kpi('kpiNettoM'), 4288.64);
+check('Lombardia/Milano: NETTO DEL MESE (payslip)', rowValue('mensile', '= NETTO DEL MESE'), 4224.58);
+check('Lombardia/Milano: add. regionale annua', rowValue('annuale', 'Addizionale regionale annua'), 1654.71);
+check('Lombardia/Milano: add. comunale annua', rowValue('annuale', 'Addizionale comunale annua'), 809.90);
+check('Lombardia/Milano: kpi netto mensile medio (59.932,01/14)', kpi('kpiNettoM'), 4280.86);
 set('regione', 'Lazio'); set('comune', 'Roma');
-check('ritorno Lazio/Roma: kpi netto mensile medio', kpi('kpiNettoM'), 4175.74);
+check('ritorno Lazio/Roma: kpi netto mensile medio', kpi('kpiNettoM'), 4168.16);
 
 /* tasto export PDF/stampa: bottone + intestazione di stampa che riporta i parametri inseriti */
 check('pulsante esporta PDF/stampa presente', get('btnPdf') && /Esporta/i.test(get('btnPdf').textContent) ? 1 : 0, 1, 0);

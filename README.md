@@ -17,7 +17,7 @@ Tool di simulazione **dal lordo al netto** per **dirigenti del CCNL Terziario, D
 | [Fondo Mario Negri](https://www.fondonegri.it/) (art. 27, previdenza compl.) | su convenzionale 59.224,54 €/anno; **dirigente 2% da 1/1/2026** (era 1%: 592,25 → 1.184,49 €/anno); **regime deroga art. 20 c.7 D.Lgs. 252/2005: deducibile senza tetto** | 98,71 €/mese |
 | [FASDAC "Mario Besusso"](https://www.fasdac.it/) (art. 29, sanità) | su convenzionale 45.940 €/anno; dirigente 1,87%; azienda 5,29% + 2,78% (aziende NON aderenti: 3,08%); non deducibile | 71,59 €/mese |
 | [Associazione A. Pastore](https://www.associazionepastore.it/) (art. 28) | dirigente 464,81 €/anno, non deducibile ma **detraibile 19% max 530 €** (L. 124/2013) a conguaglio; azienda 4.856,45 €/anno (base 4.706,45 + infortuni 560 da Q4 2025) | 38,73 €/mese |
-| Fondo formazione Mario Negri | 10,83 €/mese dirigente + 24,17 azienda (valori cedolino, possibili aggiornamenti) | 10,83 €/mese |
+| Fondo formazione Mario Negri (CFMT) | 148 €/anno dirigente (12,33 €/mese, rinnovo 5/11/2025 art. 4 bis, «ipotesi di accordo») + 308 €/anno azienda; i cedolini reali mostrano ancora 10,83 €/mese | 148/12 = 12,33 €/mese |
 | IRPEF 2026 | scaglioni 23% / 33% / 43% (L. 199/2025); detrazione art. 13 sul RLD (**0 oltre 50.000 €**: nessuna fascia 50–75k; la soglia 75.000 € riguarda l'art. 16-ter, altre detrazioni); **IRPEF del mese = IRPEF annua ÷ 14** | — |
 | Addizionali | elenchi generali MEF 2026: 21 enti regionali + 7.897 comuni; **rate mensile = annua ÷ 12** | Lazio 1,73/3,33% ; Roma 0,9% ≤14.000 |
 
@@ -33,7 +33,7 @@ La pagina mostra le RAL in righe separate: **RAL base di contratto** = (minimo t
 
 **Fringe benefit (art. 51 TUIR) e indennità personale in denaro: due voci concettualmente diverse**, entrambe variabili manuali:
 
-- **fringe benefit in natura** (136,40 €/mese nel cedolino 01): beneficio in specie (art. 51), tassabile a IRPEF ma **non incassato** — fuori dalle competenze e dalla base IVS (entra però nella base TFR);
+- **fringe benefit in natura** (136,40 €/mese nel cedolino 01): beneficio in specie (art. 51), tassabile a IRPEF ma **non incassato** — fuori dalle competenze; **nella base IVS di default** (casella «Fringe benefit nella base IVS»: INPS circ. 106/2023 par. 9, fonte secondaria da validare col consulente; i cedolini reali lo escludono, togli la spunta per replicarli). Entra nella base TFR);
 - **indennità personale in denaro** (es. autovettura 261,30 €/mese nel cedolino 03, voce del cedolino 03): NON è un fringe benefit — è un emolumento/compensazione monetaria (tipicamente opt-out dell’auto aziendale), retribuzione piena: entra **in competenze, base IVS, IRPEF e base TFR** come lo stipendio.
 
 Minimi CCNL del triennio già pronti: 4.660 (2026) · 4.920 (2027) · 5.140 (2028) (aumenti art. 6 TU già inclusi, rinnovo 5/11/2025).
@@ -120,5 +120,13 @@ rinnovo CCNL 5/11/2025 (minimi/aliquote 2026–2028) ·
 [fasdac.it](https://www.fasdac.it/) (convenzionale 45.940, dirigente 1,87%, azienda 5,29%+2,78%), [associazionepastore.it](https://www.associazionepastore.it/) (464,81 €/anno, detraibilità 19% max 530) ·
 L. 30/12/2025 n. 199 (scaglioni 2026) · D.Lgs. 252/2005 art. 20 c.7 · L. 124/2013 ·
 MEF Dipartimento delle Finanze — fiscalità locale, elenchi generali addizionali 2026.
+
+### Punti non verificati su fonte primaria (da validare col consulente)
+- **Fringe auto nella base IVS**: scelta di default; i cedolini reali lo escludono. Se l'auto rientrasse nella franchigia art. 51 c.3 TUIR (1.000 €, 2.000 € con figli a carico) e il totale dei benefit annui la superasse, l'intero importo sarebbe imponibile e contributivo; con 1.644 €/anno e senza figli a carico la franchigia è comunque superata. Né la pagina dello Studio Campagnoli né quella Edenred citano una circolare INPS sul punto.
+- **FASDAC**: deducibilità (art. 51 c.2 lett. a TUIR, tetto 3.615,20 €) non confermata: il simulatore la tratta come non deducibile (effetto stimato ≈ +406 € di netto se deducibile).
+- **Pastore**: la detraibilità «19% max 530 €» non ha fonte verificata.
+- **Formazione Negri**: deducibilità non verificata (≈ 61 €/anno); l'importo è quello CCNL 148 €/anno, non i 10,83 €/mese dei cedolini.
+- **Anni 2027/2028**: cambia solo il minimo CCNL; soglie INPS, IRPEF, Negri, FASDAC, Pastore, formazione e addizionali restano quelli 2026.
+- **Superminimo contrattuale (SMM 2016, 350 €)**: per i nominati dopo la firma decorre «dall'anno successivo a quello di nomina»; la data di riferimento nel testo disponibile è vuota.
 
 > Strumento a scopo informativo: non sostituisce il cedolino ufficiale né un parere di consulente del lavoro.

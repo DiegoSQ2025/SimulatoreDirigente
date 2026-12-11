@@ -239,7 +239,7 @@ r = put(ws, r, "Base convenzionale annua", 59224.54, "fondonegri.it; 4.935,38/me
 r = put(ws, r, "Aliquota dirigente", 0.02, "raddoppiata dal 1/1/2026 (era 1%)", PCT, True); P['MN_D'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Aliquota azienda base", 0.1286, "", PCT, True); P['MN_D12'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Aliquota azienda integrativa", 0.0252, "", PCT, True); P['MN_D2A'] = f"Parametri!$B${r-1}"
-r = put(ws, r, "Fondo formazione \u2014 quota dirigente (mensile)", 10.83, "valore cedolino; possibile aggiornamento col rinnovo", MONEY, True); P['MNF_DIP'] = f"Parametri!$B${r-1}"
+r = put(ws, r, "Fondo formazione \u2014 quota dirigente (mensile)", 148/12, "CFMT 148 \u20ac/anno dal 1/1/2026 (rinnovo 5/11/2025, art. 4 bis); i cedolini reali usano ancora 10,83", MONEY, True); P['MNF_DIP'] = f"Parametri!$B${r-1}"
 r = put(ws, r, "Fondo formazione \u2014 quota azienda (mensile)", 24.17, "", MONEY, True); P['MNF_DIT'] = f"Parametri!$B${r-1}"
 
 r += 1
@@ -452,6 +452,8 @@ r = put(ws, r, "Giorni festivita'/permessi", 1, "Z01138", None, True)
 c_ggfest = r - 1
 r = put(ws, r, "Fringe benefit (mensile)", 136.4, "voce in natura: tassabile, non e' flusso di cassa", MONEY, True)
 c_fringe = r - 1
+r = put(ws, r, "Fringe nella base IVS (1 = si, 0 = no)", 1, "1: il valore convenzionale dell'auto concorre alla base IVS (circ. INPS 106/2023, par. 9); 0 = come i cedolini reali, che lo escludono", None, True)
+c_ivsfr = r - 1
 r = put(ws, r, "Indennita' denaro (mensile)", 0.0, "emolumento in DENARO, NON fringe ben. art. 51: come la voce indennita' del ced.03 (261,30) = compensazione monetaria/opt-out auto; entra in competenze, IVS, IRPEF e base TFR", MONEY, True)
 c_fringeCash = r - 1
 
@@ -487,9 +489,9 @@ r = put(ws, r, "Indennita' denaro", f"=$B${c_fringeCash}", "ced.03: 261,30 in ca
 c_frcc = r - 1
 r = put(ws, r, "TOTALE COMPETENZE", f"=B{c_ret}+B{c_fer}+B{c_fest}+B{c_fringeCash}", "cedolino 8.291,38; cedolino 03: 13.612,95", MONEY, False, True)
 c_comp = r - 1
-r = put(ws, r, "\u2212 Contributo IVS 9,19%", f"=ROUND(ROUND(B{c_comp},0)*{P['INPS']},2)", "base ARROTONDATA all'euro (ced.01 8.291,38->8.291,00; ced.03 13.612,95->13.613,00)", MONEY)
+r = put(ws, r, "\u2212 Contributo IVS 9,19%", f"=ROUND(ROUND(B{c_comp}+B{c_fringe}*B{c_ivsfr},0)*{P['INPS']},2)", "base ARROTONDATA all'euro, competenze + fringe se previsto (ced.01 8.291,38->8.291,00; ced.03 13.612,95->13.613,00)", MONEY)
 c_ivsm = r - 1
-r = put(ws, r, "\u2212 Contributo IVS agg. 1%", f"=ROUND(MAX(0,ROUND(B{c_comp},0)-{P['AGG_SOG']}/12)*{P['AGG_ALQ']},2)", "base ced.03 13.613,00 -> 8.928,00 x 1% = 89,28", MONEY)
+r = put(ws, r, "\u2212 Contributo IVS agg. 1%", f"=ROUND(MAX(0,ROUND(B{c_comp}+B{c_fringe}*B{c_ivsfr},0)-{P['AGG_SOG']}/12)*{P['AGG_ALQ']},2)", "base ced.03 13.613,00 -> 8.928,00 x 1% = 89,28", MONEY)
 c_aggm = r - 1
 r = put(ws, r, "\u2212 Fondo Mario Negri 2% (base convenzionale)", f"=ROUND({P['MN_BASE']}/12*{P['MN_D']},2)", "59.224,54/12 x 2% = 98,71", MONEY)
 c_negrim = r - 1
@@ -529,9 +531,9 @@ r = put(ws, r, "Retr. base di contratto annua CCNL (minimo + SUP.CONTR + SMM 201
 r = put(ws, r, "Superminimo individuale annuo (S.MINIMO x 14)", f"=B{c_supi}*{P['MENS']}", "la variabile personale (puo' essere 0)", MONEY)
 r = put(ws, r, "RAL \u2014 retribuzione annua effettiva (base di contratto + S.MINIMO + scatti)", f"=$B${c_rme}*{P['MENS']}", "cedolino: 88.584,72 + 23.195,28 = 111.780,00", MONEY, False, True)
 c_RAL = r - 1
-r = put(ws, r, "IVS 9,19% annua (fino al massimale)", f"=MIN($B${c_RAL},{P['MAXC']})*{P['INPS']}", "", MONEY)
+r = put(ws, r, "IVS 9,19% annua (fino al massimale)", f"=MIN($B${c_RAL}+$B${c_fringe}*12*$B${c_ivsfr},{P['MAXC']})*{P['INPS']}", "base: RAL + fringe in natura x 12 (se Fringe nella base IVS = 1)", MONEY)
 c_ivsa = r - 1
-r = put(ws, r, "IVS agg. 1% annua (sopra 56.224, entro massimale)", f"=MAX(0,MIN($B${c_RAL},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}", "Circ. INPS 6/2026: oltre il massimale 122.295 nessuna contribuzione IVS (1% compreso); il MESE resta come da cedolino (conguaglio annuo del gestionale paghe)", MONEY)
+r = put(ws, r, "IVS agg. 1% annua (sopra 56.224, entro massimale)", f"=MAX(0,MIN($B${c_RAL}+$B${c_fringe}*12*$B${c_ivsfr},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}", "Circ. INPS 6/2026: oltre il massimale 122.295 nessuna contribuzione IVS (1% compreso); il MESE resta come da cedolino (conguaglio annuo del gestionale paghe)", MONEY)
 c_agga = r - 1
 r = put(ws, r, "Fondo Mario Negri 2% annuo (base convenzionale)", f"={P['MN_BASE']}*{P['MN_D']}", "deducibile per intero (regime deroga)", MONEY)
 c_negria = r - 1
@@ -599,14 +601,16 @@ SUPC = f"Simulazione!$B${c_supc}"
 SMM = f"Simulazione!$B${c_smm}"
 SUPI = f"Simulazione!$B${c_supi}"
 Fringe = f"Simulazione!$B${c_fringe}"
+IvsFr = f"Simulazione!$B${c_ivsfr}"
 for i, (anno, minimo, _, _) in enumerate(MINIMI):
     row = 3 + i
     ws.cell(row=row, column=1, value=anno).font = Font(bold=True)
     cc = ws.cell(row=row, column=2, value=minimo); cc.number_format = MONEY
     ws.cell(row=row, column=3, value=f"=B{row}+{SUPC}+{SMM}+{SUPI}")
     ws.cell(row=row, column=4, value=f"=C{row}*{P['MENS']}")
-    ws.cell(row=row, column=5, value=f"=MIN(D{row},{P['MAXC']})*{P['INPS']}")
-    ws.cell(row=row, column=6, value=f"=MAX(0,MIN(D{row},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}")
+    IVSB = f"(D{row}+{Fringe}*12*{IvsFr})"
+    ws.cell(row=row, column=5, value=f"=MIN({IVSB},{P['MAXC']})*{P['INPS']}")
+    ws.cell(row=row, column=6, value=f"=MAX(0,MIN({IVSB},{P['MAXC']})-{P['AGG_SOG']})*{P['AGG_ALQ']}")
     ws.cell(row=row, column=7, value=f"={P['MN_BASE']}*{P['MN_D']}")
     ws.cell(row=row, column=8, value=f"={P['FD_BASE']}*{P['FD_D']}")
     ws.cell(row=row, column=9, value=f"=D{row}-E{row}-F{row}-G{row}")

@@ -78,14 +78,14 @@ RME = MINIMO + SUP.CONTR + SMM 2016 + S.MINIMO + scatti pre-2004
 | Mario Negri 2% | su convenzionale fisso 59.224,54 (→ 4.935,38/mese); dal 1/1/2026 (era 1%); **deducibile integralmente** (art. 20 c.7 D.Lgs. 252/2005, regime deroga, senza tetto 5.300) | 98,71 |
 | FASDAC 1,87% | su convenzionale 45.940; **non deducibile** | 71,59 |
 | A. Pastore | fisso 464,81 €/anno (38,73/mese); non deducibile ma detraibile 19% max 530 € a conguaglio (via "oneri") | 38,73 |
-| Formazione Negri | 10,83 dip + 24,17 ditta (valori cedolino) | 10,83 |
+| Formazione Negri (CFMT) | 148 €/anno dip (CCNL 5/11/2025) + 308 ditta; cedolini 10,83 | 148/12 = 12,33 |
 | Azienda | Negri 12,86%+2,52% · FASDAC 5,29%+2,78% (3,08% se non aderente) · Pastore 392,20/mese da cedolino (ufficiale 4.856,45/anno) | — |
 
 - **Dirigenti: NO CIGS/FIS/EST.**
 
 ### 4.3 Fisco
 - **IRPEF 2026**: scaglioni 23% ≤28.000 · 33% 28.000–50.000 · 43% >50.000 (L. 199/2025); detrazione art. 13 sul RLD (0 oltre 50.000 — sempre il caso dirigente; nessuna fascia 50–75k, la soglia 75.000 è dell'art. 16-ter).
-- **Catena annuale**: RAL → ivsA (sul massimale) → aggA (sul massimale) → Negri (deducibile) → RLD → imponibile = RLD + fringe natura×12 + indennità denaro×12 → scaglioni → IRPEF netta → netto annuo.
+- **Catena annuale**: RAL → ivsA (sul massimale) → aggA (sul massimale) → Negri (deducibile) → RLD → IVS/agg. su (RAL + fringe natura×12 se «Fringe nella base IVS») → imponibile = RLD + fringe natura×12 + indennità denaro×12 → scaglioni → IRPEF netta → netto annuo.
 - **IRPEF lorda del mese = annua ÷ 14** (non ÷12!); **addizionali = annua ÷ 12** (anche con 14 mensilità).
 - **Cuneo L. 207/24 non applicabile** al dirigente (reddito > 40.000 €: fuori fascia).
 - **Addizionali**: da elenchi MEF 2026 (21 enti, 7.897 comuni); verificati Lazio 3,33% / Roma 0,9% (3.136,76 + 912,64 annui sul caso ced.01) e Lombardia/Milano.
@@ -167,7 +167,7 @@ Ristrutturazione a **vista annuale RAL come principale** + dettaglio mensile opz
 - Imponibile IRPEF con **+309,78/mese fisso** in entrambi i cedolini (probabile valuta auto forfettizzata di flotta) — non modellabile.
 - Quota TFR a fondi 611,87 vs retrib. utile TFR 8.819,98 (regole proprie del fondo TFR dirigenti).
 - Pastore ditta: cedolino 392,20/mese vs ufficiale 4.856,45/anno (404,70/mese).
-- Formazione Negri 10,83/24,17: possibili aggiornamenti col rinnovo.
+- Formazione Negri: 148 €/anno dip da CCNL; cedolini reali ancora 10,83. Fringe auto nella base IVS: scelta di default da validare col consulente.
 - Quirk del gestionale: ced.03 IVS 1.251,04 vs calcolato 1.251,03 (0,01 assorbito nella voce arrotondamento).
 
 ### Aggiornamenti normativi da monitorare

@@ -22,7 +22,7 @@ Progetto gemello: `DiegoSQ2025/SimulatoreCedolino` (versione dipendente). Condiv
 2. **Parametri** — TUTTE le variabili (celle gialle = input). Righe-chiave (verificare a ogni rebuild):
    - B2-B5: minimo 2026 4.660 · mensilità 14 · giorni retribuzione 26 · scatto pre-2004 258,22
    - B8-B12: INPS 9,19% · soglia agg. 1% (56.224) · aliquota agg. 1% · massimale 122.295 · datore
-   - B15-B20: Fondo Mario Negri: base convenzionale 59.224,54 · dirigente 2% · dirigente 2026 (annuo 1.184,49) · fondi doppi · formazione dirigente 10,83 · formazione ditta 24,17
+   - B15-B20: Fondo Mario Negri: base convenzionale 59.224,54 · dirigente 2% · dirigente 2026 (annuo 1.184,49) · fondi doppi · formazione dirigente 148/12 (cedolini reali 10,83) · formazione ditta 24,17
    - B23-B26: FASDAC: base convenzionale 45.940 · dirigente 1,87% · azienda 5,29%+2,78%
    - B29-B31: A. Pastore: annuo dirigente 464,81 · mensile 38,73 · azienda 392,20
    - B34-B38: scaglioni IRPEF 2026 23/33/43 (soglie 28.000 / 50.000)
@@ -49,7 +49,8 @@ ACCESSIBILITÀ: ogni input/select deve avere una label (`for`/`id`) o `aria-labe
 - **Fondo Mario Negri (art. 27, previdenza complementare)**: convenzionale **59.224,54 €/anno** (uguale per tutti). Dirigente **2% dal 1/1/2026** (era 1%: 592,25 → 1.184,49 €/anno; fonti fondonegri.it, payroll.it). Azienda 12,86% + 2,52% integrativo 2026. **Regime deroga art. 20 c.7 D.Lgs. 252/2005: contributi completamente deducibili senza tetto 5.300 €, confermato dal fondo (fondonegri.it).**
 - **FASDAC "Mario Besusso" (art. 29, sanità integrativa)**: convenzionale **45.940 €/anno**. Dirigente **1,87%** = 71,59/mese (invariato 2026). Azienda 5,29% (include premio Long Term Care 206,60 €/anno) + 2,78% gestione pensionati. Nota: per aziende NON aderenti alle organizzazioni imprenditoriali il contributo pensionati è **3,08%** (non 2,78%). NON deducibile.
 - **Associazione Antonio Pastore (art. 28)**: dirigente **464,81 €/anno** (38,73/mese) NON deducibile ma **detraibile 19% max 530 €** (L. 124/2013, da periodo d'imposta 2014) a conguaglio — non modellata automaticamente, richiede oneri (input). Azienda: da cedolino 392,20/mese; ufficiale 4.856,45 €/anno (base Manageritalia 4.706,45 + infortuni 560,00 da Q4 2025).
-- **Fondo formazione Mario Negri**: 10,83 dip + 24,17 ditta (valori cedolino, possibili aggiornamenti col rinnovo).
+- **Fondo formazione Mario Negri**: 148 €/anno dip (12,33/mese, CCNL 5/11/2025 art. 4 bis) + 308 €/anno ditta; cedolini reali 10,83 (i benchmark ced.01/ced.03/SIM27 in `test_simulatore.py` passano `formM=10.83`).
+- **Fringe nella base IVS**: input `ivsFringe` (default 1; HTML casella `#ivsFringe`; xlsx «Fringe nella base IVS (1 = si, 0 = no)»). I benchmark dei cedolini reali usano `ivsFringe=0`.
 - **IRPEF 2026**: 23% ≤28.000 · 33% 28.000–50.000 · 43% >50.000 (L. 199/2025). Detrazione art. 13 sul RLD (0 oltre 50.000 € — art. 13 TUIR non ha fascia 50–75k, la soglia 75.000 € è dell'art. 16-ter; qui sempre 0 per RLD > 50.000). **Cuneo L. 207/24 (TI + somma integrativa) NON applicabile al dirigente (reddito > 40.000 €: fuori fascia)** — non modellato, per costruzione a scaglioni standard.
 - **Trattenuta IRPEF del mese = NETTA: lorda annua ÷ 14 meno detrazione art. 13 annua ÷ 14**, NON ÷ 12 (bug lorda/netta risolto 2026: senza di esso il netto mensile non riconciliava col netto annuale/14). Con override cedolino l'importo inserito è la trattenuta effettiva. Nei cedolini campione detrazione = 0 (RLD > 50.000): per questo l'errore non era emerso. Modello annuale: RAL → ivsA (su massimale) → aggA → negriA (deducibile) → RLD → imp = RLD + fringe×12 → scaglioni → IRPEF netta. FASDAC e Pastore NON deducibili (fuori dalla catena RLD).
 - **Rateizzazione mensile addizionali = annua ÷ 12** (12 rate, anche con 14 mensilità). Le buste 13ª/14ª portano solo il netto in busta (nessuna addizionale extra).
@@ -73,7 +74,7 @@ Trattenute: IVS **761,94** + agg **36,06** + Negri **98,71** + FASDAC **71,59** 
 - **Imponibile IRPEF del cedolino reale 7.704,45/mese** (107.862,30 annualizzato vs modello 101.404,17: gap ~586 €/mese) — il gestionale annualizza con conguagli propri; si replica con l'override "IRPEF lorda del mese" = 2.755,77.
 - **Quota TFR a fondi 611,87** vs retrib. utile TFR 8.819,98 — regole proprie del fondo TFR dirigenti (probabile componente infortuni Pastore 560).
 - **Pastore ditta 392,20/mese** vs ufficiale 4.856,45/anno (404,70/mese): il cedolino usa una componente non allineata all'ultima tabella; gestito in nota.
-- **Formazione Negri 10,83/24,17**: possibili aggiornamenti col rinnovo CCNL.
+- **Formazione Negri**: 148 €/anno dip da CCNL (ipotesi di accordo 5/11/2025); cedolini reali ancora 10,83.
 
 ## Insidie note (bug già risolti o scoperti — NON reintrodurli)
 1. **IRPEF mese ≠ annua/12**: per i dirigenti (14 mensilità) è **annua/14**. Per le addizionali invece è **annua/12** in entrambe le versioni (dipendente e dirigente è /12). Confondere i due divisorismi altera il netto di centinaia di euro

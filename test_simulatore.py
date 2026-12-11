@@ -38,7 +38,7 @@ MN_BASE, MN_D = 59224.54, 0.02
 FD_BASE, FD_D = 45940.0, 0.0187
 AP_ANN = 464.81
 AP_M = round(AP_ANN / 12, 2)
-MNF_DIP = 10.83
+MNF_DIP = 148.0 / 12   # CFMT quota dirigente 148 EUR/anno dal 1/1/2026 (rinnovo 5/11/2025, art. 4 bis); i cedolini reali usano ancora 10,83
 
 
 def r2(x):
@@ -68,24 +68,27 @@ def detrazione13(rld):
 def py_calc(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
             ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
             regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03, arrotN=0.53,
-            oneri=0.0, regione="Lazio", comune="Roma"):
-    """Regole dirigente 2026 riconciliate coi cedolini reali 01 e 03 (Lazio/Roma)."""
+            oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1, formM=None):
+    """Regole dirigente 2026 riconciliate coi cedolini reali 01 e 03 (Lazio/Roma).
+    ivsFringe=1: il fringe benefit concorre alla base IVS (default); 0 = come i cedolini reali.
+    formM: quota mensile fondo formazione (default MNF_DIP = 148/12)."""
     minimo = MINIMI[str(anno)]
     RME = minimo + supc + smm + supi + scatti
     giorn = RME / NG
     comp = r2(ggRet * giorn) + r2(ggFer * giorn) + r2(ggFest * giorn) + r2(fringeCash)
-    base_m = float(int(comp + 0.5))   # il gestionale ARROTONDA all'euro (ced.03: 13.612,95 -> 13.613,00)
+    base_m = float(int(comp + fringe * ivsFringe + 0.5))   # il gestionale ARROTONDA all'euro (ced.03: 13.612,95 -> 13.613,00)
     ivsM = r2(base_m * INPS)
     aggM = r2(max(0.0, base_m - AGG_SOG / 12) * AGG_ALQ)
     negriM = r2(MN_BASE / 12 * MN_D)
     fasdacM = r2(FD_BASE / 12 * FD_D)
     pastM = AP_M
-    formM = MNF_DIP
+    formM = MNF_DIP if formM is None else formM
     RAL = RME * MENS
     ralBase = (minimo + supc + smm) * MENS
     supiA = supi * MENS
-    ivsA = min(RAL, MAXC) * INPS
-    aggA = max(0.0, min(RAL, MAXC) - AGG_SOG) * AGG_ALQ   # Circ. INPS 6/2026: 1% solo fino al massimale 122.295
+    baseA = RAL + fringe * 12 * ivsFringe          # base IVS annua: RAL + fringe in natura (se ivsFringe)
+    ivsA = min(baseA, MAXC) * INPS
+    aggA = max(0.0, min(baseA, MAXC) - AGG_SOG) * AGG_ALQ   # Circ. INPS 6/2026: 1% solo fino al massimale 122.295
     negriA = MN_BASE * MN_D
     fasdacA = FD_BASE * FD_D
     rld = RAL - ivsA - aggA - negriA
@@ -126,6 +129,7 @@ IN_LABELS = {
     "ggFer": "Giorni di ferie godute",
     "ggFest": "Giorni festivita'/permessi",
     "fringe": "Fringe benefit (mensile",
+    "ivsFringe": "Fringe nella base IVS",
     "fringeCash": "Indennita' denaro (mensile",
     "ov": "IRPEF lorda del mese \u2014 override",
     "regRes": "Add. regionale del mese \u2014 residuo",
@@ -236,7 +240,7 @@ def xls_calc(case, rows, model):
     defaults = dict(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
                     ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
                     regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03,
-                    arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma")
+                    arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1)
     defaults.update(case)
     defaults["anno"] = int(case.get("anno", 2026))
     inputs = {key(sheet, rowno): defaults[k] for k, (sheet, rowno) in rows.items()
@@ -273,6 +277,10 @@ CASES = [
         supc=0.0, smm=0.0, supi=0.0, fringe=0.0, ggRet=26, ggFer=0, ggFest=0,
         ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
     dict(nome="solo ferie 3gg", case=dict(ggRet=23, ggFer=3)),
+    dict(nome="cedolino reale: fringe fuori dalla base IVS", case=dict(ivsFringe=0)),
+    dict(nome="fringe nella base IVS, mese pieno 2027", case=dict(
+        anno=2027, supc=0.0, smm=350.0, supi=500.0, fringe=137.0, ggRet=26, ggFer=0, ggFest=0,
+        ov=0, regRes=0, comRes=0, acconto=0, arrotT=0, arrotN=0)),
     dict(nome="fringe 300", case=dict(fringe=300.0)),
     dict(nome="Lombardia/Milano", case=dict(regione="Lombardia", comune="Milano")),
     dict(nome="anno 2027 (minimo 4.920)", case=dict(anno=2027)),
@@ -431,7 +439,7 @@ def main():
         c = dict(anno=2026, supc=1317.48, smm=350.0, supi=1656.80572, scatti=0.0,
                  ggRet=25, ggFer=1, ggFest=1, fringe=136.4, fringeCash=0.0, ov=2755.77,
                  regRes=253.95, comRes=52.97, acconto=27.33, arrotT=0.03,
-                 arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma")
+                 arrotN=0.53, oneri=0.0, regione="Lazio", comune="Roma", ivsFringe=1)
         c.update(case)
         ref = py_calc(**c)
         out, bad = xls_calc(c, rows, model)
@@ -456,7 +464,7 @@ def main():
         else:
             print(f"  OK   soglia {nome} = {got:.2f}")
 
-    refz = py_calc()
+    refz = py_calc(ivsFringe=0, formM=10.83)   # i cedolini reali: fringe fuori dalla base IVS, formazione 10,83
     for nome, k, exp in CED01:
         if abs(refz[k] - exp) > TOLL:
             fails.append(f"{nome}: got={refz[k]:.2f} exp={exp:.2f}")
@@ -464,7 +472,7 @@ def main():
         else:
             print(f"  OK   {nome} = {refz[k]:.2f}")
 
-    refz3 = py_calc(**D03)
+    refz3 = py_calc(ivsFringe=0, formM=10.83, **D03)
     for nome, k, exp in CED03:
         if abs(refz3[k] - exp) > TOLL:
             fails.append(f"{nome}: got={refz3[k]:.2f} exp={exp:.2f}")
@@ -472,7 +480,7 @@ def main():
         else:
             print(f"  OK   {nome} = {refz3[k]:.2f}")
 
-    refsim = py_calc(**D_SIM27)
+    refsim = py_calc(formM=10.83, **D_SIM27)   # il consulente deduce 10,83 (non il CFMT 148/12)
     for nome, k, exp in SIM27:
         if abs(refsim[k] - exp) > TOLL:
             fails.append(f"{nome}: got={refsim[k]:.2f} exp={exp:.2f}")
